@@ -56,7 +56,7 @@ const CYXL_LAT = 50.1139;
 const CYXL_LON = -91.9053;
 const YXL_ALERT_NM = 60;
 const YXL_RESET_NM = 120;
-const YXL_VAPID_PUBLIC = 'BDSgat8oU57pQUCVvCBBnGFLynP6cjFxbgErTGHFd2zq4vlzQc1kixFP9l82xzdo69UHAbGLiW871AhrGlsNIQc';
+const YXL_VAPID_PUBLIC = 'BPMaLzUgDSCfM1ZIN1Gi9twit7NjTuFt1EXcObJBYxwt1UyV5X1GdyoisGaBRfB1JOMMr2zTRASQf1YAa5syy2I';
 const YXL_APP = 'https://aristihernandez-svg.github.io/groomers-yxl/';
 
 // Canadian registrations map to ICAO24 (Mode S) addresses arithmetically:
