@@ -274,11 +274,10 @@ const BASES = [
   {id: 'yxl', code: 'YXL', repo: 'groomers-yxl'},
 ].map(b => Object.assign(b, {url: ROOT + b.repo + '/', db: null, builtIn: [], custom: [], imgs: {}, data: {}, trips: {}, err: '', ready: false}));
 const S = {bouncie: {}, bouncieAt: null, bouncieErr: false, filter: 'all', q: '', open: null, dq: '', closed: new Set()};
-// which bases are folded away: remembered on this computer / phone only
-try { JSON.parse(localStorage.getItem('crewCarsClosed') || '[]').forEach(id => S.closed.add(id)); } catch (e) {}
+// every visit starts with all bases folded; tap a base to open it
+BASES.forEach(b => S.closed.add(b.id));
 function toggleBase(id) {
   S.closed.has(id) ? S.closed.delete(id) : S.closed.add(id);
-  try { localStorage.setItem('crewCarsClosed', JSON.stringify([...S.closed])); } catch (e) {}
   schedule();
 }
 
