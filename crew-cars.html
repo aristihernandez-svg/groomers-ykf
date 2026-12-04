@@ -58,10 +58,15 @@ header.top{position:sticky;top:0;z-index:20;background:rgba(9,13,21,.93);backdro
 .box h2 small{font:500 13px var(--ui);color:var(--t3)}
 
 /* base columns */
-main.cols{width:100%;max-width:1840px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:20px 28px 28px;align-items:start;flex:1}
+main.cols{width:100%;max-width:1840px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:14px;padding:20px 28px 28px;align-items:start;flex:1}
 .col{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}
-.bh{padding:16px 18px 14px;border-bottom:1px solid var(--line)}
-.bh .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bh{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:auto minmax(80px,1fr) auto auto;grid-template-areas:"id ratio counts chev";gap:22px;align-items:center;padding:16px 20px;transition:background .15s}
+.bh:hover{background:var(--panel2)}
+.bh:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:18px}
+.bh .id{grid-area:id} .bh .ratio{grid-area:ratio;margin:0} .bh .counts{grid-area:counts} .bh .chev{grid-area:chev}
+.col.open .bh{border-bottom:1px solid var(--line)}
+.chev{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--t2);transition:transform .2s}
+.col.open .chev{transform:rotate(180deg)}
 .code{font:700 28px/1 var(--disp);letter-spacing:.02em}
 .bn{font-size:12px;color:var(--t3);margin-top:4px}
 .counts{display:flex;gap:14px;font-size:13px;color:var(--t2);flex-wrap:wrap}
@@ -69,7 +74,7 @@ main.cols{width:100%;max-width:1840px;margin:0 auto;display:grid;grid-template-c
 .counts .o b{color:var(--amber)} .counts .r b{color:var(--red)}
 .ratio{display:flex;height:5px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:13px;gap:2px}
 .ratio span{display:block;height:100%}
-.list{display:flex;flex-direction:column;gap:3px;padding:8px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:6px;padding:10px}
 .car{all:unset;box-sizing:border-box;display:grid;grid-template-columns:88px minmax(0,1fr) 84px;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent;transition:background .12s,opacity .12s}
 .car:hover{background:var(--panel2)}
 .car.is-out{background:rgba(245,176,65,.065);border-color:rgba(245,176,65,.22)}
@@ -99,10 +104,10 @@ footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var
 /* car profile (right panel): header + alert line + Overview / History tabs */
 .drawer{position:fixed;inset:0;z-index:50}
 .scrim{position:absolute;inset:0;background:rgba(3,6,12,.62)}
-.panel{position:absolute;top:0;right:0;bottom:0;width:min(680px,100%);background:var(--panel);border-left:1px solid var(--line2);overflow-y:auto;box-shadow:-24px 0 60px rgba(0,0,0,.5);animation:slide .2s ease-out}
-@keyframes slide{from{transform:translateX(28px);opacity:.5}}
-.ptop{position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
-.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 24px 8px}
+.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1080px,calc(100% - 48px));max-height:calc(100% - 40px);background:var(--panel);border:1px solid var(--line2);border-radius:20px;overflow-y:auto;box-shadow:0 30px 90px rgba(0,0,0,.65);animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.985)}}
+.ptop{background:var(--panel);border-bottom:1px solid var(--line)}
+.dh{display:grid;grid-template-columns:minmax(0,1fr) 330px auto;gap:18px;align-items:center;padding:18px 24px 8px}
 .eyebrow{font:700 11px var(--mono);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
 .dh h2{font:700 24px/1.15 var(--disp);margin:3px 0 4px;letter-spacing:-.01em}
 .dh .meta{font-size:13px;color:var(--t2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -113,7 +118,7 @@ footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var
 .ach{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:rgba(248,113,113,.13);color:#FCA5A5;border:1px solid rgba(248,113,113,.3)}
 .ach.a{background:rgba(245,176,65,.12);color:#FCD38B;border-color:rgba(245,176,65,.3)}
 .okstrip{padding:4px 24px 10px;font-size:13px;color:var(--green);font-weight:600}
-.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 24px 14px;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:12px}
+.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:12px}
 .ptab{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:9px;font-weight:700;font-size:14.5px;color:var(--t2);transition:background .15s,color .15s}
 .ptab svg{flex:none;opacity:.85}
 .ptab:hover{color:var(--t1);background:rgba(255,255,255,.05)}
@@ -123,9 +128,9 @@ footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var
 .ptab.on b{background:rgba(255,255,255,.24);color:#fff}
 .ptab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* Overview widgets */
-.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 24px 28px}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 24px 22px}
 .wfull{grid-column:1/-1}
-.photo{border-radius:14px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;min-height:150px}
+.photo{border-radius:14px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;min-height:140px}
 .photo img{max-width:88%;max-height:130px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
 .w{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 15px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .w.r{border-color:rgba(248,113,113,.45);box-shadow:inset 0 3px 0 rgba(248,113,113,.55)}
@@ -153,8 +158,13 @@ footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var
 .note{padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:13.5px;color:var(--t2);white-space:pre-wrap;overflow-wrap:anywhere}
 .note b{color:var(--t1)}
 /* History: one stub per trip, date big on the left */
-.hlist{display:flex;flex-direction:column;gap:9px;padding:14px 24px 28px}
-.hbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:3px}
+.hlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 24px 22px;align-items:start}
+.hbar{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hlist .hint{grid-column:1/-1}
+.pager{display:flex;align-items:center;gap:8px}
+.pg{all:unset;cursor:pointer;width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--t1);font-size:16px}
+.pg:hover{border-color:var(--acc)} .pg[disabled]{opacity:.3;cursor:default;border-color:var(--line2)}
+.pg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .stub{display:grid;grid-template-columns:auto 1px 1fr;background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .stub.out{border-color:rgba(245,176,65,.42)} .stub.dmg{border-color:rgba(248,113,113,.45)}
 .sdate{width:78px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
@@ -193,7 +203,17 @@ table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
   .filters{grid-column:1/-1;grid-row:2;justify-content:flex-start}
   .search{width:270px}
 }
-@media (max-width:920px){ main.cols{grid-template-columns:1fr} }
+@media (max-width:1000px){
+  .wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wgrid .wfull{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .panel{left:0;top:0;transform:none;width:100%;max-height:none;height:100%;border-radius:0;border:0;animation:none}
+  .dh{grid-template-columns:minmax(0,1fr) auto}
+  .dh .ptabs{grid-column:1/-1;grid-row:2}
+  .hlist{grid-template-columns:1fr}
+  .bh{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id chev" "counts counts" "ratio ratio";gap:10px 14px}
+}
 @media (max-width:640px){
   header.top{grid-template-columns:1fr;padding:12px 16px;gap:12px}
   .right{flex-direction:column;align-items:stretch;gap:10px}
@@ -204,7 +224,6 @@ table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
   .car{grid-template-columns:70px minmax(0,1fr) 66px;gap:10px}
   .ph{width:70px}
   .dh,.alerts,.okstrip{padding-left:16px;padding-right:16px}
-  .ptabs{margin-left:16px;margin-right:16px}
   .wgrid{grid-template-columns:1fr;padding-left:16px;padding-right:16px}
   .hlist{padding-left:16px;padding-right:16px}
   .hbar{flex-direction:column;align-items:stretch}
@@ -256,7 +275,14 @@ const BASES = [
   {id: 'yav', code: 'YAV', repo: 'groomers-yav'},
   {id: 'yxl', code: 'YXL', repo: 'groomers-yxl'},
 ].map(b => Object.assign(b, {url: ROOT + b.repo + '/', db: null, builtIn: [], custom: [], imgs: {}, data: {}, trips: {}, err: '', ready: false}));
-const S = {bouncie: {}, bouncieAt: null, bouncieErr: false, filter: 'all', q: '', open: null, dq: ''};
+const S = {bouncie: {}, bouncieAt: null, bouncieErr: false, filter: 'all', q: '', open: null, dq: '', hpage: 0, closed: new Set()};
+// which bases are folded away: remembered on this computer / phone only
+try { JSON.parse(localStorage.getItem('crewCarsClosed') || '[]').forEach(id => S.closed.add(id)); } catch (e) {}
+function toggleBase(id) {
+  S.closed.has(id) ? S.closed.delete(id) : S.closed.add(id);
+  try { localStorage.setItem('crewCarsClosed', JSON.stringify([...S.closed])); } catch (e) {}
+  schedule();
+}
 
 // ── Engine fault codes in plain English (same list as the Groomies app) ──
 const DTC_TEXT = {
@@ -442,18 +468,22 @@ function render() {
   } else { res.hidden = true; res.innerHTML = ''; }
 
   document.getElementById('cols').innerHTML = BASES.map(b => {
-    if (!b.cfg || (!b.ready && !b.err)) return `<section class="col"><div class="bh"><div class="code">${b.code}</div><div class="bn">Groomies ${b.code}</div></div><div class="${b.err ? 'err' : 'empty'}">${b.err ? esc(b.err) : 'Loading…'}</div></section>`;
+    if (!b.cfg || (!b.ready && !b.err)) return `<section class="col open"><div class="bh" style="cursor:default"><div class="id"><div class="code">${b.code}</div><div class="bn">Groomies ${b.code}</div></div></div><div class="${b.err ? 'err' : 'empty'}">${b.err ? esc(b.err) : 'Loading…'}</div></section>`;
     const vs = carsOf(b).map(c => view(b, c));
     const nOut = vs.filter(v => v.out).length, nAttn = vs.filter(v => v.issues.length).length;
     const rank = v => v.out ? 0 : v.level === 'r' ? 1 : v.level === 'a' ? 2 : 3;
     const shown = vs.filter(f.test).sort((x, y) => rank(x) - rank(y) || (x.out && y.out ? Date.parse(x.trip.outAt) - Date.parse(y.trip.outAt) : 0));
     const home = vs.length - nOut;
-    return `<section class="col" aria-label="${b.code} crew cars">
-      <div class="bh"><div class="row"><div><div class="code">${b.code}</div><div class="bn">Groomies ${b.code}</div></div>
-        <div class="counts"><span><b>${vs.length}</b> cars</span><span class="o"><b>${nOut}</b> out</span><span class="r"><b>${nAttn}</b> need a look</span></div></div>
-        <div class="ratio" title="${home} at base · ${nOut} out">${home ? `<span style="flex:${home};background:#2F9E5F"></span>` : ''}${nOut ? `<span style="flex:${nOut};background:var(--amber)"></span>` : ''}</div></div>
+    const open = !S.closed.has(b.id);
+    return `<section class="col${open ? ' open' : ''}" aria-label="${b.code} crew cars">
+      <button class="bh" aria-expanded="${open}" aria-controls="list-${b.id}" onclick="toggleBase('${b.id}')">
+        <div class="id"><div class="code">${b.code}</div><div class="bn">Groomies ${b.code}</div></div>
+        <div class="ratio" title="${home} at base · ${nOut} out">${home ? `<span style="flex:${home};background:#2F9E5F"></span>` : ''}${nOut ? `<span style="flex:${nOut};background:var(--amber)"></span>` : ''}</div>
+        <div class="counts"><span><b>${vs.length}</b> cars</span><span class="o"><b>${nOut}</b> out</span><span class="r"><b>${nAttn}</b> need a look</span></div>
+        <span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      </button>
       ${b.err ? `<div class="err">${esc(b.err)}</div>` : ''}
-      <div class="list">${shown.length ? shown.map(v => carRow(v, q)).join('') : `<div class="empty">${vs.length ? 'No ' + b.code + ' cars match “' + esc(f.label) + '”.' : 'No cars yet.'}</div>`}</div>
+      ${open ? `<div class="list" id="list-${b.id}">${shown.length ? shown.map(v => carRow(v, q)).join('') : `<div class="empty">${vs.length ? 'No ' + b.code + ' cars match “' + esc(f.label) + '”.' : 'No cars yet.'}</div>`}</div>` : ''}
     </section>`;
   }).join('');
 
@@ -490,7 +520,7 @@ function tripTable(rows, withCar) {
 // ── a car's profile (right panel): Overview widgets and History, as two tabs ──
 function openCar(bid, key, tab) {
   const was = S.open, same = was && was.bid === bid && was.key === key;
-  S.open = {bid, key}; S.dq = ''; if (!same || tab) S.ptab = tab || 'overview';
+  S.open = {bid, key}; S.dq = ''; S.hpage = 0; if (!same || tab) S.ptab = tab || 'overview';
   try { history.replaceState(null, '', '#' + bid + '-' + key); } catch (e) {}
   const dr = document.getElementById('drawer'); dr.hidden = false; document.body.style.overflow = 'hidden';
   renderPanel(true);
@@ -500,7 +530,8 @@ function closeCar() {
   S.open = null; document.getElementById('drawer').hidden = true; document.body.style.overflow = '';
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
-function setPTab(t) { S.ptab = t; S.dq = ''; renderPanel(true); }
+function setPTab(t) { S.ptab = t; S.dq = ''; S.hpage = 0; renderPanel(true); }
+function hPage(n) { S.hpage = Math.max(0, S.hpage + n); renderPanel(true); }
 const AV_COLS = ['#F5B041', '#7FB3F5', '#7EE0A8', '#D9A6F5', '#F59E9E', '#6FD3D6', '#E9C46A', '#A3B8F5'];
 function avColor(n) { let h = 0; for (const ch of String(n || '').toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AV_COLS[h % AV_COLS.length]; }
 const avatar = n => n ? `<span class="av" style="background:${avColor(n)}">${esc(String(n).trim()[0] || '?').toUpperCase()}</span>` : `<span class="av" style="background:var(--line2);color:var(--t2)">?</span>`;
@@ -519,9 +550,9 @@ function renderPanel(fresh) {
   p.innerHTML = `<div class="ptop">
       <div class="dh"><div style="min-width:0"><div class="eyebrow">${b.code} · ${esc(car.label || 'Crew car')}</div><h2 id="dTitle">${esc(car.name)}</h2>
         <div class="meta">${car.plate ? `<span class="plate">${esc(car.plate)}</span>` : '<span>No plate yet</span>'}</div></div>
+        <div class="ptabs" role="tablist">${tabBtn('overview', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Overview')}${tabBtn('history', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>History', trips.length)}</div>
         <button class="x" onclick="closeCar()" aria-label="Close">✕</button></div>
       ${v.issues.length ? `<div class="alerts"><span class="lbl">Needs a look</span>${v.issues.map(i => `<span class="ach${i[0] === 'a' ? ' a' : ''}" title="${esc(i[2])}">${i[1]} ${esc(i[3] || i[2])}</span>`).join('')}</div>` : `<div class="okstrip">✓ Nothing needs a look</div>`}
-      <div class="ptabs" role="tablist">${tabBtn('overview', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Overview')}${tabBtn('history', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>History', trips.length)}</div>
     </div>
     ${tab === 'history' ? historyHtml(trips) : overviewHtml(v, trips)}`;
   p.scrollTop = top;
@@ -593,7 +624,10 @@ function overviewHtml(v, trips) {
 
 function historyHtml(trips) {
   const dq = S.dq.trim().toLowerCase();
-  const shown = dq ? trips.filter(t => [t.by, t.returnedBy].some(x => String(x || '').toLowerCase().includes(dq))) : trips;
+  const all = dq ? trips.filter(t => [t.by, t.returnedBy].some(x => String(x || '').toLowerCase().includes(dq))) : trips;
+  const per = window.innerWidth < 760 ? 6 : 8, pages = Math.max(1, Math.ceil(all.length / per));
+  if (S.hpage > pages - 1) S.hpage = pages - 1;
+  const shown = all.slice(S.hpage * per, S.hpage * per + per);
   const stub = t => {
     const ref = new Date(t.noTake ? t.backAt : t.outAt), out = !t.backAt;
     const ms = (t.backAt ? Date.parse(t.backAt) : Date.now()) - Date.parse(t.outAt);
@@ -611,7 +645,9 @@ function historyHtml(trips) {
       </div></div>`;
   };
   return `<div class="hlist">
-    ${trips.length ? `<div class="hbar"><span class="wsub dim">${trips.length} trip${trips.length === 1 ? '' : 's'} in the last ${DAYS} days</span><input id="dq" class="dfilter" type="search" placeholder="Filter by name" value="${esc(S.dq)}" oninput="S.dq=this.value;renderPanel()" aria-label="Filter the history by name"></div>` : ''}
+    ${trips.length ? `<div class="hbar"><span class="wsub dim">${trips.length} trip${trips.length === 1 ? '' : 's'} in the last ${DAYS} days</span>
+      <span class="pager">${pages > 1 ? `<button class="pg" onclick="hPage(-1)" ${S.hpage ? '' : 'disabled'} aria-label="Newer trips">‹</button><span class="wsub mono">${S.hpage * per + 1}–${Math.min(all.length, S.hpage * per + per)} of ${all.length}</span><button class="pg" onclick="hPage(1)" ${S.hpage < pages - 1 ? '' : 'disabled'} aria-label="Older trips">›</button>` : ''}
+      <input id="dq" class="dfilter" type="search" placeholder="Filter by name" value="${esc(S.dq)}" oninput="S.dq=this.value;S.hpage=0;renderPanel()" aria-label="Filter the history by name"></span></div>` : ''}
     ${shown.length ? shown.map(stub).join('') : `<div class="hint">${trips.length ? 'No trips by that name.' : 'No trips recorded yet. Every time someone takes or returns this car with its chip or QR code, it shows up here with their name for ' + DAYS + ' days.'}</div>`}
   </div>`;
 }
