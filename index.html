@@ -5960,8 +5960,12 @@ function loadPastAudits() {
 }
 
 function carData(key) {
-  if(!S.crewCarData[key]) S.crewCarData[key]={fuel:'',oilChange:'',washed:'',log:[],nextServiceKm:'',warnAtKm:'',regExpiry:'',insuranceExpiry:'',currentKm:'',crewNote:'',status:''};
-  return S.crewCarData[key];
+  const blank={fuel:'',oilChange:'',washed:'',log:[],nextServiceKm:'',warnAtKm:'',regExpiry:'',insuranceExpiry:'',currentKm:'',crewNote:'',status:''};
+  const d=S.crewCarData[key]||(S.crewCarData[key]={});
+  // a car first used from its check-in link (NFC chip / QR) only has its trip saved: fill in the rest (Dec 2026, YXL Cruze)
+  for(const k in blank) if(d[k]===undefined||d[k]===null) d[k]=blank[k];
+  if(!Array.isArray(d.log)) d.log=[];
+  return d;
 }
 
 function fuelTankSvg(value, size=38) {
