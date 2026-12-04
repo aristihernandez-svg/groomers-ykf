@@ -96,43 +96,83 @@ main.cols{width:100%;max-width:1840px;margin:0 auto;display:grid;grid-template-c
 
 footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var(--t3);font-size:12px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 
-/* car record (right panel) */
+/* car profile (right panel): header + alert line + Overview / History tabs */
 .drawer{position:fixed;inset:0;z-index:50}
 .scrim{position:absolute;inset:0;background:rgba(3,6,12,.62)}
 .panel{position:absolute;top:0;right:0;bottom:0;width:min(680px,100%);background:var(--panel);border-left:1px solid var(--line2);overflow-y:auto;box-shadow:-24px 0 60px rgba(0,0,0,.5);animation:slide .2s ease-out}
 @keyframes slide{from{transform:translateX(28px);opacity:.5}}
-.dh{position:sticky;top:0;background:var(--panel);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 24px 14px;z-index:2;border-bottom:1px solid var(--line)}
+.ptop{position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 24px 8px}
 .eyebrow{font:700 11px var(--mono);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
-.dh h2{font:700 24px/1.15 var(--disp);margin:3px 0 2px;letter-spacing:-.01em}
+.dh h2{font:700 24px/1.15 var(--disp);margin:3px 0 4px;letter-spacing:-.01em}
 .dh .meta{font-size:13px;color:var(--t2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .x{all:unset;cursor:pointer;flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--t2);border:1px solid var(--line2);font-size:16px}
 .x:hover{color:var(--t1);border-color:#3A4A6C}
-.hero{margin:16px 24px 0;height:168px;border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
-.hero img{max-height:138px;max-width:86%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
-.sbox{margin:14px 24px 0;padding:14px 16px;border-radius:14px;border:1px solid;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}
-.sbox.out{background:rgba(245,176,65,.08);border-color:rgba(245,176,65,.35)}
-.sbox.in{background:rgba(74,222,128,.06);border-color:rgba(74,222,128,.28);grid-template-columns:1fr}
-.sbox .k{font:700 11px var(--ui);letter-spacing:.12em;text-transform:uppercase}
-.sbox.out .k{color:var(--amber)} .sbox.in .k{color:var(--green)}
-.sbox .who{font:700 20px var(--disp)}
-.sbox .s{font-size:13px;color:var(--t2);grid-column:1}
-.sbox .big{grid-row:1/4;grid-column:2;text-align:right;font:700 22px var(--mono);color:var(--amber)}
-.sbox .big small{display:block;font:500 11px var(--ui);color:var(--t3)}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 24px 0}
-.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.tile .l{font-size:10.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-.tile .v{font:700 16px var(--mono);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .d{font-size:11.5px;color:var(--t3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sec{margin:22px 24px 0}
-.sec h3{font:700 11.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin:0 0 9px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.issues{display:flex;flex-direction:column;gap:6px}
-.issue{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:9px 12px;border-radius:10px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.22);font-size:13.5px}
-.issue.a{background:rgba(245,176,65,.07);border-color:rgba(245,176,65,.22)}
-.note{padding:11px 13px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:13.5px;color:var(--t2);white-space:pre-wrap;overflow-wrap:anywhere}
+.alerts{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:4px 24px 10px}
+.alerts .lbl{font:700 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-right:2px}
+.ach{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:rgba(248,113,113,.13);color:#FCA5A5;border:1px solid rgba(248,113,113,.3)}
+.ach.a{background:rgba(245,176,65,.12);color:#FCD38B;border-color:rgba(245,176,65,.3)}
+.okstrip{padding:4px 24px 10px;font-size:13px;color:var(--green);font-weight:600}
+.ptabs{display:flex;gap:4px;padding:0 24px}
+.ptab{all:unset;cursor:pointer;padding:9px 14px;font-weight:600;font-size:13.5px;color:var(--t3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.ptab:hover{color:var(--t2)}
+.ptab.on{color:var(--t1);border-color:var(--acc)}
+.ptab b{font-family:var(--mono);font-size:12px;margin-left:6px;color:var(--t2)}
+.ptab:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:6px}
+/* Overview widgets */
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 24px 28px}
+.wfull{grid-column:1/-1}
+.photo{border-radius:14px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;min-height:150px}
+.photo img{max-width:88%;max-height:130px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.w{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 15px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.w.r{border-color:rgba(248,113,113,.45);box-shadow:inset 0 3px 0 rgba(248,113,113,.55)}
+.w.a{border-color:rgba(245,176,65,.4);box-shadow:inset 0 3px 0 rgba(245,176,65,.5)}
+.w.o{background:rgba(245,176,65,.07);border-color:rgba(245,176,65,.35)}
+.w.h{background:rgba(74,222,128,.05);border-color:rgba(74,222,128,.25)}
+.wt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wt b{font:700 11.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--t3);display:flex;gap:7px;align-items:center}
+.wt b i{font-style:normal;font-size:14px;letter-spacing:0}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.b-ok{background:rgba(74,222,128,.14);color:var(--green)} .b-r{background:rgba(248,113,113,.16);color:#FCA5A5} .b-a{background:rgba(245,176,65,.15);color:#FCD38B} .b-n{background:var(--line);color:var(--t2)}
+.wbig{font:700 24px/1.15 var(--disp);overflow-wrap:anywhere}
+.wnum{font:700 22px/1 var(--mono)}
+.wsub{font-size:12.5px;color:var(--t2)}
+.wsub.dim{color:var(--t3)}
+.rows{display:flex;flex-direction:column;gap:8px}
+.rw{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13.5px}
+.rw .k{color:var(--t2)}
+.rw .v{font-weight:700;text-align:right}
+.rw-sub{font-size:12px;margin:-5px 0 0 18px;color:var(--t3)}
+.rw-sub.r{color:#FCA5A5}
+.dot{width:8px;height:8px;border-radius:50%}
+.bar{height:8px;border-radius:5px;background:var(--line2);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:5px}
+.note{padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:13.5px;color:var(--t2);white-space:pre-wrap;overflow-wrap:anywhere}
 .note b{color:var(--t1)}
-.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.dfilter{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--t1);font:13px var(--ui);padding:6px 10px;width:170px;outline:none;text-transform:none;letter-spacing:0}
+/* History: one stub per trip, date big on the left */
+.hlist{display:flex;flex-direction:column;gap:9px;padding:14px 24px 28px}
+.hbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:3px}
+.stub{display:grid;grid-template-columns:auto 1px 1fr;background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stub.out{border-color:rgba(245,176,65,.42)} .stub.dmg{border-color:rgba(248,113,113,.45)}
+.sdate{width:78px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.sdate .w1{font:600 10.5px var(--ui);color:var(--t3);letter-spacing:.06em;text-transform:uppercase}
+.sdate .d{font:800 30px/1 var(--mono)}
+.sdate .m{font:700 11px var(--mono);letter-spacing:.14em;color:var(--t2)}
+.perf{background:repeating-linear-gradient(var(--line2) 0 5px,transparent 5px 10px)}
+.sbody{padding:11px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
+.who{display:flex;gap:9px;align-items:center;min-width:0}
+.who .n{font:700 16px var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .s{font-size:12px;color:var(--t3)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--ui);color:#0B1120;flex:none}
+.used{grid-row:1/3;grid-column:2;text-align:right}
+.used .v{font:800 22px/1 var(--mono)}
+.lbl2{font:700 10px var(--mono);letter-spacing:.12em;color:var(--t3)}
+.inout{display:flex;gap:9px;align-items:center;font-size:12.5px;flex-wrap:wrap}
+.inout b{font-family:var(--mono)}
+.sdmg{grid-column:1/-1;font-size:12.5px;color:#FCA5A5}
+.dfilter{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--t1);font:13px var(--ui);padding:7px 10px;width:200px;outline:none}
 .dfilter:focus{border-color:var(--acc)}
+/* search results table on the main page */
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
 .trips th{text-align:left;font-size:11px;color:var(--t3);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line2);background:var(--panel2);white-space:nowrap}
@@ -143,8 +183,7 @@ table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
 .trips .dmg{color:#FCA5A5}
 .trow{cursor:pointer}
 .trow:hover td{background:var(--panel2)}
-.hint{font-size:12px;color:var(--t3);margin-top:8px;line-height:1.5}
-.pad{height:30px}
+.hint{font-size:12.5px;color:var(--t3);line-height:1.5}
 
 @media (max-width:1180px){
   header.top{grid-template-columns:1fr auto}
@@ -161,9 +200,11 @@ table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
   footer{padding-left:16px;padding-right:16px}
   .car{grid-template-columns:70px minmax(0,1fr) 66px;gap:10px}
   .ph{width:70px}
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dh,.hero,.sbox,.tiles,.sec{margin-left:16px;margin-right:16px}
-  .dh{padding-left:16px;padding-right:16px;margin:0}
+  .dh,.alerts,.okstrip,.ptabs{padding-left:16px;padding-right:16px}
+  .wgrid{grid-template-columns:1fr;padding-left:16px;padding-right:16px}
+  .hlist{padding-left:16px;padding-right:16px}
+  .hbar{flex-direction:column;align-items:stretch}
+  .dfilter{width:100%}
 }
 @media (prefers-reduced-motion:reduce){ .panel{animation:none} .car,.chip{transition:none} }
 </style>
@@ -430,7 +471,7 @@ function carRow(v, q) {
 }
 function tripTable(rows, withCar) {
   return `<div class="tablewrap"><table class="trips"><thead><tr><th>Day</th><th>Driver</th>${withCar ? '<th>Car</th>' : ''}<th>Out</th><th>Back</th><th>Time out</th><th>Returned by</th><th>Damage</th></tr></thead><tbody>
-    ${rows.map(({b, c, t}) => `<tr${withCar ? ` class="trow" tabindex="0" onclick="openCar('${b.id}','${c.key}')" onkeydown="if(event.key==='Enter')openCar('${b.id}','${c.key}')"` : ''}>
+    ${rows.map(({b, c, t}) => `<tr${withCar ? ` class="trow" tabindex="0" onclick="openCar('${b.id}','${c.key}','history')" onkeydown="if(event.key==='Enter')openCar('${b.id}','${c.key}','history')"` : ''}>
       <td class="m">${esc(dayLbl(t.outAt))}</td>
       <td><b>${t.noTake ? '<span style="color:var(--t3);font-weight:500">not recorded</span>' : esc(t.by || '—')}</b></td>
       ${withCar ? `<td>${esc(c.name)} <span class="mono" style="font-size:11px;color:var(--t3)">${b.code}</span></td>` : ''}
@@ -442,10 +483,10 @@ function tripTable(rows, withCar) {
   </tbody></table></div>`;
 }
 
-// ── a car's record (right panel) ──
-function openCar(bid, key) {
-  const was = S.open;
-  S.open = {bid, key}; S.dq = '';
+// ── a car's profile (right panel): Overview widgets and History, as two tabs ──
+function openCar(bid, key, tab) {
+  const was = S.open, same = was && was.bid === bid && was.key === key;
+  S.open = {bid, key}; S.dq = ''; if (!same || tab) S.ptab = tab || 'overview';
   try { history.replaceState(null, '', '#' + bid + '-' + key); } catch (e) {}
   const dr = document.getElementById('drawer'); dr.hidden = false; document.body.style.overflow = 'hidden';
   renderPanel(true);
@@ -455,43 +496,120 @@ function closeCar() {
   S.open = null; document.getElementById('drawer').hidden = true; document.body.style.overflow = '';
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
+function setPTab(t) { S.ptab = t; S.dq = ''; renderPanel(true); }
+const AV_COLS = ['#F5B041', '#7FB3F5', '#7EE0A8', '#D9A6F5', '#F59E9E', '#6FD3D6', '#E9C46A', '#A3B8F5'];
+function avColor(n) { let h = 0; for (const ch of String(n || '').toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AV_COLS[h % AV_COLS.length]; }
+const avatar = n => n ? `<span class="av" style="background:${avColor(n)}">${esc(String(n).trim()[0] || '?').toUpperCase()}</span>` : `<span class="av" style="background:var(--line2);color:var(--t2)">?</span>`;
+function durShort(ms) { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60;
+  return h < 48 ? h + ' h' + (r ? ' ' + r : '') : Math.floor(h / 24) + ' d ' + (h % 24) + ' h'; }
+const daysTo = iso => Math.round((Date.parse(iso + 'T12:00:00') - Date.now()) / 864e5);
+
 function renderPanel(fresh) {
   const p = document.getElementById('panel'), b = BASES.find(x => x.id === S.open.bid);
   const car = b && b.cfg && carsOf(b).find(c => c.key === S.open.key);
-  if (!car) { p.innerHTML = `<div class="dh"><div><div class="eyebrow">${b ? b.code : ''}</div><h2 id="dTitle">${b && b.ready ? 'This car is no longer listed' : 'Loading…'}</h2></div><button class="x" onclick="closeCar()" aria-label="Close">✕</button></div>`; return; }
+  if (!car) { p.innerHTML = `<div class="ptop"><div class="dh" style="padding-bottom:16px"><div><div class="eyebrow">${b ? b.code : ''}</div><h2 id="dTitle">${b && b.ready ? 'This car is no longer listed' : 'Loading…'}</h2></div><button class="x" onclick="closeCar()" aria-label="Close">✕</button></div></div>`; return; }
   // keep the reader's place and what they are typing when live data redraws the panel
   const top = fresh ? 0 : p.scrollTop, act = document.activeElement, typing = act && act.id === 'dq', caret = typing ? act.selectionStart : 0;
-  const v = view(b, car), d = v.d, tr = v.trip, lu = d.lastUse, bo = v.bo;
-  const trips = tripsFor(b, car.key), dq = S.dq.trim().toLowerCase();
-  const shownTrips = dq ? trips.filter(t => [t.by, t.returnedBy].some(x => String(x || '').toLowerCase().includes(dq))) : trips;
-  const tile = (l, val, sub, col) => `<div class="tile"><div class="l">${l}</div><div class="v"${col ? ` style="color:${col}"` : ''}>${val}</div>${sub ? `<div class="d">${sub}</div>` : ''}</div>`;
-  const gpsOld = v.bOk && bo.updatedAt && Date.now() - Date.parse(bo.updatedAt) > 3 * 864e5;
-  p.innerHTML = `
-    <div class="dh"><div style="min-width:0"><div class="eyebrow">${b.code} · ${esc(car.label || 'Crew car')}</div><h2 id="dTitle">${esc(car.name)}</h2>
-      <div class="meta">${car.plate ? `<span class="plate">${esc(car.plate)}</span>` : '<span>No plate yet</span>'}<span>·</span><span class="mono">${v.km ? v.km.toLocaleString('en-CA') + ' km' + (v.kmGps ? ' (GPS)' : '') : 'km not set'}</span></div></div>
-      <button class="x" onclick="closeCar()" aria-label="Close">✕</button></div>
-    <div class="hero" style="background:radial-gradient(120% 100% at 50% 100%,${esc(car.color || '#5B6B82')}55,var(--panel2) 72%)"><img src="${esc(v.img)}" alt=""></div>
-    ${v.out ? `<div class="sbox out"><div class="k">Key is out</div><div class="who">${esc(tr.by || 'Someone')}</div><div class="s">Took it ${esc(when(tr.outAt))}</div><div class="big">${since(tr.outAt)}<small>out so far</small></div></div>`
-      : `<div class="sbox in"><div class="k">Key is back</div><div class="who">At base</div><div class="s">${tr.backAt ? 'Returned by ' + esc(tr.returnedBy || '—') + ' · ' + esc(when(tr.backAt)) : lu && lu.at ? 'Last used by ' + esc(lu.name) + ' · ' + esc(when(lu.at)) : 'No trips recorded yet'}</div></div>`}
-    <div class="tiles">
-      ${tile('Fuel', esc(v.fuelTxt), v.bOk && bo.fuelLevel != null ? 'from GPS' : d.fuel ? 'logged by hand' : '', fuelCol(v.fuelPct))}
-      ${tile('Battery', v.bOk ? (v.batt ? esc(bo.battery) : 'Good') : '—', v.bOk ? '' : 'no GPS reading', v.batt ? '#F87171' : '')}
-      ${tile('Engine', v.bOk ? (v.mil ? 'Light on' : 'OK') : '—', v.mil ? (bo.dtcList && bo.dtcList.length ? bo.dtcList.length + ' code' + (bo.dtcList.length > 1 ? 's' : '') : 'no code sent') : '', v.mil ? '#F87171' : '')}
-      ${tile('Next oil change', v.svc != null ? v.svc.toLocaleString('en-CA') + ' km' : '—', d.nextServiceKm ? 'at ' + parseInt(d.nextServiceKm).toLocaleString('en-CA') + ' km' : 'not set', v.svc != null && v.svc <= 500 ? '#F5B041' : '')}
-      ${(() => { const p = v.issues.filter(i => i[1] === '📄'), set = d.regExpiry || d.insuranceExpiry;
-        return tile('Papers', p.some(i => i[0] === 'r') ? 'Expired' : p.length ? 'Ending soon' : set ? 'OK' : '—', p.length ? esc(p[0][2]) : set ? 'registration & insurance' : 'dates not set', p.some(i => i[0] === 'r') ? '#F87171' : p.length ? '#F5B041' : ''); })()}
-      ${tile('GPS tracker', v.bOk ? (gpsOld ? 'Silent' : 'Live') : 'None', v.bOk && bo.updatedAt ? 'last report ' + esc(ago(bo.updatedAt)) : 'not linked', v.bOk ? (gpsOld ? '#F5B041' : '#4ADE80') : '')}
+  const v = view(b, car), trips = tripsFor(b, car.key), tab = S.ptab || 'overview';
+  const tabBtn = (k, label, n) => `<button class="ptab${tab === k ? ' on' : ''}" role="tab" aria-selected="${tab === k}" onclick="setPTab('${k}')">${label}${n != null ? `<b>${n}</b>` : ''}</button>`;
+  p.innerHTML = `<div class="ptop">
+      <div class="dh"><div style="min-width:0"><div class="eyebrow">${b.code} · ${esc(car.label || 'Crew car')}</div><h2 id="dTitle">${esc(car.name)}</h2>
+        <div class="meta">${car.plate ? `<span class="plate">${esc(car.plate)}</span>` : '<span>No plate yet</span>'}</div></div>
+        <button class="x" onclick="closeCar()" aria-label="Close">✕</button></div>
+      ${v.issues.length ? `<div class="alerts"><span class="lbl">Needs a look</span>${v.issues.map(i => `<span class="ach${i[0] === 'a' ? ' a' : ''}" title="${esc(i[2])}">${i[1]} ${esc(i[3] || i[2])}</span>`).join('')}</div>` : `<div class="okstrip">✓ Nothing needs a look</div>`}
+      <div class="ptabs" role="tablist">${tabBtn('overview', 'Overview')}${tabBtn('history', 'History', trips.length)}</div>
     </div>
-    ${v.issues.length ? `<div class="sec"><h3>Needs a look</h3><div class="issues">${v.issues.map(i => `<div class="issue${i[0] === 'a' ? ' a' : ''}"><span>${i[1]}</span><span>${esc(i[2])}</span></div>`).join('')}</div></div>` : ''}
-    ${v.dmg ? `<div class="sec"><h3>Open damage report</h3><div class="note"><b>${esc(v.dmg.by || '')}</b>${v.dmg.at ? ' · ' + esc(when(v.dmg.at)) : ''}\n${esc(v.dmg.text || '')}</div></div>` : ''}
-    ${d.crewNote ? `<div class="sec"><h3>Crew note</h3><div class="note">${esc(d.crewNote)}</div></div>` : ''}
-    <div class="sec"><h3>Papers</h3><div class="kv">${tile('Registration', d.regExpiry ? esc(dateOnly(d.regExpiry)) : 'Not set', '', '')}${tile('Insurance', d.insuranceExpiry ? esc(dateOnly(d.insuranceExpiry)) : 'Not set', '', d.insuranceExpiry && d.insuranceExpiry < isoDay(new Date()) ? '#F87171' : '')}</div></div>
-    <div class="sec"><h3><span>Last ${DAYS} days · ${trips.length} trip${trips.length === 1 ? '' : 's'}</span>${trips.length ? `<input id="dq" class="dfilter" type="search" placeholder="Filter by name" value="${esc(S.dq)}" oninput="S.dq=this.value;renderPanel()" aria-label="Filter trips by name">` : ''}</h3>
-      ${shownTrips.length ? tripTable(shownTrips.map(t => ({b, c: car, t})), false) : `<div class="hint">${trips.length ? 'No trips by that name.' : 'No trips recorded yet. Every time someone takes or returns this car with its chip or QR code, it shows up here with their name for ' + DAYS + ' days.'}</div>`}
-    </div>
-    <div class="pad"></div>`;
+    ${tab === 'history' ? historyHtml(trips) : overviewHtml(v, trips)}`;
   p.scrollTop = top;
   if (typing) { const i = document.getElementById('dq'); if (i) { i.focus(); i.setSelectionRange(caret, caret); } }
+}
+
+function overviewHtml(v, trips) {
+  const {car, d, bo, trip: tr} = v, lu = d.lastUse, now = Date.now();
+  const W = [];
+  // photo
+  W.push(`<div class="photo" style="background:radial-gradient(120% 100% at 50% 100%,${esc(car.color || '#5B6B82')}55,var(--panel2) 72%)"><img src="${esc(v.img)}" alt=""></div>`);
+  // 🔑 Key
+  if (v.out) {
+    const prev = trips.find(t => t.outAt !== tr.outAt && t.backAt);
+    W.push(`<div class="w o"><div class="wt"><b><i>🔑</i>Key</b><span class="badge b-a">Out</span></div>
+      <div><div class="wbig">${esc(tr.by || 'Someone')}</div><div class="wsub">since ${esc(when(tr.outAt))}</div></div>
+      <div class="wnum" style="color:var(--amber)">${durShort(now - Date.parse(tr.outAt))}</div>
+      ${prev ? `<div class="wsub dim">Before that: ${esc(prev.by || prev.returnedBy || '—')}, ${esc(dayLbl(prev.outAt))}</div>` : ''}</div>`);
+  } else {
+    W.push(`<div class="w h"><div class="wt"><b><i>🔑</i>Key</b><span class="badge b-ok">At base</span></div>
+      <div class="wbig">At base</div>
+      <div class="wsub">${tr.backAt ? 'Returned by ' + esc(tr.returnedBy || '—') + ' · ' + esc(when(tr.backAt)) : lu && lu.at ? 'Last used by ' + esc(lu.name) + ' · ' + esc(when(lu.at)) : 'No trips recorded yet'}</div></div>`);
+  }
+  // ⛽ Fuel
+  { const pct = v.fuelPct, low = pct != null && pct <= .25, col = fuelCol(pct), a = Math.PI * (1 - (pct || 0));
+    const src = v.bOk && bo.fuelLevel != null ? 'from GPS · ' + ago(bo.updatedAt) : d.fuel ? 'logged by hand' : 'no reading';
+    W.push(`<div class="w${low ? ' r' : ''}"><div class="wt"><b><i>⛽</i>Fuel</b>${low ? '<span class="badge b-r">Low</span>' : ''}</div>
+      <div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 0 100 56" width="100" height="56" aria-hidden="true"><path d="M8 52a42 42 0 0 1 84 0" fill="none" stroke="#27344F" stroke-width="9" stroke-linecap="round"/>${pct != null ? `<path d="M8 52a42 42 0 0 1 84 0" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(132 * pct).toFixed(1)} 200"/><line x1="50" y1="52" x2="${(50 + 34 * Math.cos(a)).toFixed(1)}" y2="${(52 - 34 * Math.sin(a)).toFixed(1)}" stroke="#EEF2FB" stroke-width="2.5" stroke-linecap="round"/>` : ''}<circle cx="50" cy="52" r="4" fill="#EEF2FB"/></svg>
+      <div style="min-width:0"><div class="wnum" style="color:${pct != null ? col : 'var(--t3)'}">${esc(v.fuelTxt)}</div><div class="wsub dim">${esc(src)}</div></div></div></div>`); }
+  // 🩺 Health
+  { const gpsOld = v.bOk && bo.updatedAt && now - Date.parse(bo.updatedAt) > 3 * 864e5;
+    const rows = [
+      v.bOk ? (v.mil ? ['Engine', 'Light on', 'r', engineFaults(bo)] : ['Engine', 'OK', 'ok']) : ['Engine', '—', 'n'],
+      v.bOk ? (v.batt ? ['Battery', bo.battery[0].toUpperCase() + bo.battery.slice(1), 'r'] : ['Battery', 'Good', 'ok']) : ['Battery', '—', 'n'],
+      v.bOk ? [ 'GPS tracker', gpsOld ? 'Silent' : 'Live', gpsOld ? 'a' : 'ok', ['last report ' + ago(bo.updatedAt)]] : ['GPS tracker', 'Not linked', 'n'],
+    ];
+    const lvl = rows.some(r => r[2] === 'r') ? 'r' : rows.some(r => r[2] === 'a') ? 'a' : '';
+    const dotc = s => s === 'r' ? 'var(--red)' : s === 'a' ? 'var(--amber)' : s === 'ok' ? 'var(--green)' : 'var(--t3)';
+    W.push(`<div class="w${lvl ? ' ' + lvl : ''}"><div class="wt"><b><i>🩺</i>Health</b>${lvl === 'r' ? '<span class="badge b-r">Needs a look</span>' : lvl === 'a' ? '<span class="badge b-a">Check</span>' : v.bOk ? '<span class="badge b-ok">All good</span>' : '<span class="badge b-n">No GPS</span>'}</div>
+      <div class="rows">${rows.map(r => `<div class="rw"><span class="dot" style="background:${dotc(r[2])}"></span><span class="k">${r[0]}</span><span class="v" style="color:${r[2] === 'r' ? '#FCA5A5' : r[2] === 'n' ? 'var(--t3)' : 'var(--t1)'}">${esc(r[1])}</span></div>${(r[3] || []).map(s => `<div class="rw-sub${r[2] === 'r' ? ' r' : ''}">${esc(s)}</div>`).join('')}`).join('')}</div></div>`); }
+  // 🛢️ Service
+  { const kmTxt = v.km ? v.km.toLocaleString('en-CA') : '—';
+    if (v.svc != null) {
+      const due = v.svc <= 500, col = due ? '#EF4444' : v.svc <= 2000 ? '#F59E0B' : '#3B82F6', pct = Math.min(100, Math.max(4, (10000 - v.svc) / 10000 * 100));
+      W.push(`<div class="w${due ? ' a' : ''}"><div class="wt"><b><i>🛢️</i>Service</b><span class="badge ${due ? 'b-a' : 'b-ok'}">${v.svc.toLocaleString('en-CA')} km to go</span></div>
+        <div class="wnum">${kmTxt} <span class="wsub">km${v.kmGps ? ' (GPS)' : ''}</span></div><div class="bar"><span style="width:${pct.toFixed(0)}%;background:${col}"></span></div>
+        <div class="wsub">Next oil change at ${parseInt(d.nextServiceKm).toLocaleString('en-CA')} km</div></div>`);
+    } else {
+      W.push(`<div class="w"><div class="wt"><b><i>🛢️</i>Service</b><span class="badge b-n">Not set</span></div>
+        <div class="wnum">${kmTxt} <span class="wsub">${v.km ? 'km' + (v.kmGps ? ' (GPS)' : '') : 'km not set'}</span></div>
+        <div class="wsub dim">Enter the next oil-change km in the app to see how far it is.</div></div>`);
+    } }
+  // 📄 Papers
+  { const row = (l, iso) => { if (!iso) return [l, 'Not set', 'n', ''];
+      const n = daysTo(iso); return [l, dateOnly(iso), n < 0 ? 'r' : n <= 30 ? 'a' : 'ok', n < 0 ? 'expired ' + (-n) + ' day' + (n === -1 ? '' : 's') + ' ago' : n === 0 ? 'ends today' : 'in ' + n + ' day' + (n === 1 ? '' : 's')]; };
+    const rows = [row('Registration', d.regExpiry), row('Insurance', d.insuranceExpiry)];
+    const lvl = rows.some(r => r[2] === 'r') ? 'r' : rows.some(r => r[2] === 'a') ? 'a' : '';
+    W.push(`<div class="w${lvl ? ' ' + lvl : ''}"><div class="wt"><b><i>📄</i>Papers</b>${lvl === 'r' ? '<span class="badge b-r">Expired</span>' : lvl === 'a' ? '<span class="badge b-a">Ending soon</span>' : ''}</div>
+      <div class="rows">${rows.map(r => `<div class="rw"><span class="dot" style="background:${r[2] === 'r' ? 'var(--red)' : r[2] === 'a' ? 'var(--amber)' : r[2] === 'ok' ? 'var(--green)' : 'var(--t3)'}"></span><span class="k">${r[0]}</span><span class="v" style="color:${r[2] === 'n' ? 'var(--t3)' : r[2] === 'r' ? '#FCA5A5' : 'var(--t1)'}">${esc(r[1])}</span></div>${r[3] ? `<div class="rw-sub${r[2] === 'r' ? ' r' : ''}">${r[3]}</div>` : ''}`).join('')}</div></div>`); }
+  // 🚨 Damage & notes (full width)
+  W.push(v.dmg
+    ? `<div class="w r wfull"><div class="wt"><b><i>🚨</i>Damage &amp; notes</b><span class="badge b-r">Open report</span></div>
+        <div class="note"><b>${esc(v.dmg.by || 'Someone')}</b>${v.dmg.at ? ' · ' + esc(when(v.dmg.at)) : ''}\n${esc(v.dmg.text || '')}</div>
+        ${d.crewNote ? `<div class="wsub"><span style="color:var(--t3)">Crew note:</span> ${esc(d.crewNote)}</div>` : ''}</div>`
+    : `<div class="w wfull"><div class="wt"><b><i>🚨</i>Damage &amp; notes</b><span class="badge b-ok">None open</span></div>
+        <div class="wsub">No open damage report.</div>${d.crewNote ? `<div class="note">${esc(d.crewNote)}</div>` : '<div class="wsub dim">No crew note.</div>'}</div>`);
+  return `<div class="wgrid">${W.join('')}</div>`;
+}
+
+function historyHtml(trips) {
+  const dq = S.dq.trim().toLowerCase();
+  const shown = dq ? trips.filter(t => [t.by, t.returnedBy].some(x => String(x || '').toLowerCase().includes(dq))) : trips;
+  const stub = t => {
+    const ref = new Date(t.noTake ? t.backAt : t.outAt), out = !t.backAt;
+    const ms = (t.backAt ? Date.parse(t.backAt) : Date.now()) - Date.parse(t.outAt);
+    const backTxt = !t.backAt ? '<span style="color:var(--amber)">—</span>' : (isoDay(new Date(t.backAt)) !== isoDay(ref) ? esc(new Date(t.backAt).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + ' · ' : '') + esc(tm(t.backAt));
+    const sub = t.noTake ? 'brought back by ' + esc(t.returnedBy || '—') + ' · no sign-out recorded'
+      : out ? '<span style="color:var(--amber);font-weight:600">has the car now</span>'
+      : t.returnedBy && t.returnedBy !== t.by ? 'returned by ' + esc(t.returnedBy) : '';
+    return `<div class="stub${out ? ' out' : t.damage ? ' dmg' : ''}">
+      <div class="sdate"><span class="w1">${ref.toLocaleDateString('en-US', {weekday: 'short'})}</span><span class="d">${ref.getDate()}</span><span class="m">${ref.toLocaleDateString('en-US', {month: 'short'}).toUpperCase()}</span></div><div class="perf"></div>
+      <div class="sbody">
+        <div class="who">${avatar(t.noTake ? '' : t.by)}<div style="min-width:0"><div class="n">${t.noTake ? '<span style="color:var(--t3)">Not recorded</span>' : esc(t.by || '—')}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div></div>
+        ${t.noTake ? '' : `<div class="used"><div class="v" style="color:${out ? 'var(--amber)' : 'var(--t1)'}">${durShort(ms)}</div><div class="lbl2" style="margin-top:4px">${out ? 'OUT SO FAR' : 'USED'}</div></div>`}
+        <div class="inout"><span class="lbl2">OUT</span><b>${t.noTake ? '—' : esc(tm(t.outAt))}</b><span style="color:var(--t3)">→</span><span class="lbl2">IN</span><b>${backTxt}</b></div>
+        ${t.damage ? `<div class="sdmg">🚨 ${esc(t.damage)}</div>` : ''}
+      </div></div>`;
+  };
+  return `<div class="hlist">
+    ${trips.length ? `<div class="hbar"><span class="wsub dim">${trips.length} trip${trips.length === 1 ? '' : 's'} in the last ${DAYS} days</span><input id="dq" class="dfilter" type="search" placeholder="Filter by name" value="${esc(S.dq)}" oninput="S.dq=this.value;renderPanel()" aria-label="Filter the history by name"></div>` : ''}
+    ${shown.length ? shown.map(stub).join('') : `<div class="hint">${trips.length ? 'No trips by that name.' : 'No trips recorded yet. Every time someone takes or returns this car with its chip or QR code, it shows up here with their name for ' + DAYS + ' days.'}</div>`}
+  </div>`;
 }
 
 function setFilter(k) { S.filter = S.filter === k && k !== 'all' ? 'all' : k; schedule(); }
