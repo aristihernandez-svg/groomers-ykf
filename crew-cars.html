@@ -113,12 +113,15 @@ footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var
 .ach{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:rgba(248,113,113,.13);color:#FCA5A5;border:1px solid rgba(248,113,113,.3)}
 .ach.a{background:rgba(245,176,65,.12);color:#FCD38B;border-color:rgba(245,176,65,.3)}
 .okstrip{padding:4px 24px 10px;font-size:13px;color:var(--green);font-weight:600}
-.ptabs{display:flex;gap:4px;padding:0 24px}
-.ptab{all:unset;cursor:pointer;padding:9px 14px;font-weight:600;font-size:13.5px;color:var(--t3);border-bottom:2px solid transparent;margin-bottom:-1px}
-.ptab:hover{color:var(--t2)}
-.ptab.on{color:var(--t1);border-color:var(--acc)}
-.ptab b{font-family:var(--mono);font-size:12px;margin-left:6px;color:var(--t2)}
-.ptab:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:6px}
+.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 24px 14px;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:12px}
+.ptab{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:9px;font-weight:700;font-size:14.5px;color:var(--t2);transition:background .15s,color .15s}
+.ptab svg{flex:none;opacity:.85}
+.ptab:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.ptab.on{color:#fff;background:#3F7FD0;box-shadow:0 2px 12px rgba(63,127,208,.35)}
+.ptab.on svg{opacity:1}
+.ptab b{font:700 11.5px var(--mono);border-radius:999px;padding:1px 8px;background:var(--line2);color:var(--t1)}
+.ptab.on b{background:rgba(255,255,255,.24);color:#fff}
+.ptab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* Overview widgets */
 .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 24px 28px}
 .wfull{grid-column:1/-1}
@@ -200,7 +203,8 @@ table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
   footer{padding-left:16px;padding-right:16px}
   .car{grid-template-columns:70px minmax(0,1fr) 66px;gap:10px}
   .ph{width:70px}
-  .dh,.alerts,.okstrip,.ptabs{padding-left:16px;padding-right:16px}
+  .dh,.alerts,.okstrip{padding-left:16px;padding-right:16px}
+  .ptabs{margin-left:16px;margin-right:16px}
   .wgrid{grid-template-columns:1fr;padding-left:16px;padding-right:16px}
   .hlist{padding-left:16px;padding-right:16px}
   .hbar{flex-direction:column;align-items:stretch}
@@ -517,7 +521,7 @@ function renderPanel(fresh) {
         <div class="meta">${car.plate ? `<span class="plate">${esc(car.plate)}</span>` : '<span>No plate yet</span>'}</div></div>
         <button class="x" onclick="closeCar()" aria-label="Close">✕</button></div>
       ${v.issues.length ? `<div class="alerts"><span class="lbl">Needs a look</span>${v.issues.map(i => `<span class="ach${i[0] === 'a' ? ' a' : ''}" title="${esc(i[2])}">${i[1]} ${esc(i[3] || i[2])}</span>`).join('')}</div>` : `<div class="okstrip">✓ Nothing needs a look</div>`}
-      <div class="ptabs" role="tablist">${tabBtn('overview', 'Overview')}${tabBtn('history', 'History', trips.length)}</div>
+      <div class="ptabs" role="tablist">${tabBtn('overview', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Overview')}${tabBtn('history', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>History', trips.length)}</div>
     </div>
     ${tab === 'history' ? historyHtml(trips) : overviewHtml(v, trips)}`;
   p.scrollTop = top;
