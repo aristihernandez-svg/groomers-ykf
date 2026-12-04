@@ -104,9 +104,11 @@ footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var
 /* car profile (right panel): header + alert line + Overview / History tabs */
 .drawer{position:fixed;inset:0;z-index:50}
 .scrim{position:absolute;inset:0;background:rgba(3,6,12,.62)}
-.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1080px,calc(100% - 48px));max-height:calc(100% - 40px);background:var(--panel);border:1px solid var(--line2);border-radius:20px;overflow-y:auto;box-shadow:0 30px 90px rgba(0,0,0,.65);animation:pop .18s ease-out}
+.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1080px,calc(100% - 48px));max-height:calc(100% - 40px);background:var(--panel);border:1px solid var(--line2);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 90px rgba(0,0,0,.65);animation:pop .18s ease-out}
+.panel.hist{height:min(820px,calc(100% - 40px))}
+.pbody{flex:1;min-height:0;overflow-y:auto}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.985)}}
-.ptop{background:var(--panel);border-bottom:1px solid var(--line)}
+.ptop{flex:none;background:var(--panel);border-bottom:1px solid var(--line)}
 .dh{display:grid;grid-template-columns:minmax(0,1fr) 330px auto;gap:18px;align-items:center;padding:18px 24px 8px}
 .eyebrow{font:700 11px var(--mono);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
 .dh h2{font:700 24px/1.15 var(--disp);margin:3px 0 4px;letter-spacing:-.01em}
@@ -159,12 +161,8 @@ footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var
 .note b{color:var(--t1)}
 /* History: one stub per trip, date big on the left */
 .hlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 24px 22px;align-items:start}
-.hbar{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hbar{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:1;background:var(--panel);margin:-14px 0 0;padding:14px 0 6px}
 .hlist .hint{grid-column:1/-1}
-.pager{display:flex;align-items:center;gap:8px}
-.pg{all:unset;cursor:pointer;width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--t1);font-size:16px}
-.pg:hover{border-color:var(--acc)} .pg[disabled]{opacity:.3;cursor:default;border-color:var(--line2)}
-.pg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .stub{display:grid;grid-template-columns:auto 1px 1fr;background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .stub.out{border-color:rgba(245,176,65,.42)} .stub.dmg{border-color:rgba(248,113,113,.45)}
 .sdate{width:78px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
@@ -275,7 +273,7 @@ const BASES = [
   {id: 'yav', code: 'YAV', repo: 'groomers-yav'},
   {id: 'yxl', code: 'YXL', repo: 'groomers-yxl'},
 ].map(b => Object.assign(b, {url: ROOT + b.repo + '/', db: null, builtIn: [], custom: [], imgs: {}, data: {}, trips: {}, err: '', ready: false}));
-const S = {bouncie: {}, bouncieAt: null, bouncieErr: false, filter: 'all', q: '', open: null, dq: '', hpage: 0, closed: new Set()};
+const S = {bouncie: {}, bouncieAt: null, bouncieErr: false, filter: 'all', q: '', open: null, dq: '', closed: new Set()};
 // which bases are folded away: remembered on this computer / phone only
 try { JSON.parse(localStorage.getItem('crewCarsClosed') || '[]').forEach(id => S.closed.add(id)); } catch (e) {}
 function toggleBase(id) {
@@ -520,7 +518,7 @@ function tripTable(rows, withCar) {
 // ── a car's profile (right panel): Overview widgets and History, as two tabs ──
 function openCar(bid, key, tab) {
   const was = S.open, same = was && was.bid === bid && was.key === key;
-  S.open = {bid, key}; S.dq = ''; S.hpage = 0; if (!same || tab) S.ptab = tab || 'overview';
+  S.open = {bid, key}; S.dq = ''; if (!same || tab) S.ptab = tab || 'overview';
   try { history.replaceState(null, '', '#' + bid + '-' + key); } catch (e) {}
   const dr = document.getElementById('drawer'); dr.hidden = false; document.body.style.overflow = 'hidden';
   renderPanel(true);
@@ -530,8 +528,7 @@ function closeCar() {
   S.open = null; document.getElementById('drawer').hidden = true; document.body.style.overflow = '';
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
-function setPTab(t) { S.ptab = t; S.dq = ''; S.hpage = 0; renderPanel(true); }
-function hPage(n) { S.hpage = Math.max(0, S.hpage + n); renderPanel(true); }
+function setPTab(t) { S.ptab = t; S.dq = ''; renderPanel(true); }
 const AV_COLS = ['#F5B041', '#7FB3F5', '#7EE0A8', '#D9A6F5', '#F59E9E', '#6FD3D6', '#E9C46A', '#A3B8F5'];
 function avColor(n) { let h = 0; for (const ch of String(n || '').toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AV_COLS[h % AV_COLS.length]; }
 const avatar = n => n ? `<span class="av" style="background:${avColor(n)}">${esc(String(n).trim()[0] || '?').toUpperCase()}</span>` : `<span class="av" style="background:var(--line2);color:var(--t2)">?</span>`;
@@ -544,7 +541,7 @@ function renderPanel(fresh) {
   const car = b && b.cfg && carsOf(b).find(c => c.key === S.open.key);
   if (!car) { p.innerHTML = `<div class="ptop"><div class="dh" style="padding-bottom:16px"><div><div class="eyebrow">${b ? b.code : ''}</div><h2 id="dTitle">${b && b.ready ? 'This car is no longer listed' : 'Loading…'}</h2></div><button class="x" onclick="closeCar()" aria-label="Close">✕</button></div></div>`; return; }
   // keep the reader's place and what they are typing when live data redraws the panel
-  const top = fresh ? 0 : p.scrollTop, act = document.activeElement, typing = act && act.id === 'dq', caret = typing ? act.selectionStart : 0;
+  const top = fresh ? 0 : (p.querySelector('.pbody') || {}).scrollTop || 0, act = document.activeElement, typing = act && act.id === 'dq', caret = typing ? act.selectionStart : 0;
   const v = view(b, car), trips = tripsFor(b, car.key), tab = S.ptab || 'overview';
   const tabBtn = (k, label, n) => `<button class="ptab${tab === k ? ' on' : ''}" role="tab" aria-selected="${tab === k}" onclick="setPTab('${k}')">${label}${n != null ? `<b>${n}</b>` : ''}</button>`;
   p.innerHTML = `<div class="ptop">
@@ -554,8 +551,9 @@ function renderPanel(fresh) {
         <button class="x" onclick="closeCar()" aria-label="Close">✕</button></div>
       ${v.issues.length ? `<div class="alerts"><span class="lbl">Needs a look</span>${v.issues.map(i => `<span class="ach${i[0] === 'a' ? ' a' : ''}" title="${esc(i[2])}">${i[1]} ${esc(i[3] || i[2])}</span>`).join('')}</div>` : `<div class="okstrip">✓ Nothing needs a look</div>`}
     </div>
-    ${tab === 'history' ? historyHtml(trips) : overviewHtml(v, trips)}`;
-  p.scrollTop = top;
+    <div class="pbody">${tab === 'history' ? historyHtml(trips) : overviewHtml(v, trips)}</div>`;
+  p.classList.toggle('hist', tab === 'history');
+  p.querySelector('.pbody').scrollTop = top;
   if (typing) { const i = document.getElementById('dq'); if (i) { i.focus(); i.setSelectionRange(caret, caret); } }
 }
 
@@ -625,9 +623,7 @@ function overviewHtml(v, trips) {
 function historyHtml(trips) {
   const dq = S.dq.trim().toLowerCase();
   const all = dq ? trips.filter(t => [t.by, t.returnedBy].some(x => String(x || '').toLowerCase().includes(dq))) : trips;
-  const per = window.innerWidth < 760 ? 6 : 8, pages = Math.max(1, Math.ceil(all.length / per));
-  if (S.hpage > pages - 1) S.hpage = pages - 1;
-  const shown = all.slice(S.hpage * per, S.hpage * per + per);
+  const shown = all;
   const stub = t => {
     const ref = new Date(t.noTake ? t.backAt : t.outAt), out = !t.backAt;
     const ms = (t.backAt ? Date.parse(t.backAt) : Date.now()) - Date.parse(t.outAt);
@@ -646,8 +642,7 @@ function historyHtml(trips) {
   };
   return `<div class="hlist">
     ${trips.length ? `<div class="hbar"><span class="wsub dim">${trips.length} trip${trips.length === 1 ? '' : 's'} in the last ${DAYS} days</span>
-      <span class="pager">${pages > 1 ? `<button class="pg" onclick="hPage(-1)" ${S.hpage ? '' : 'disabled'} aria-label="Newer trips">‹</button><span class="wsub mono">${S.hpage * per + 1}–${Math.min(all.length, S.hpage * per + per)} of ${all.length}</span><button class="pg" onclick="hPage(1)" ${S.hpage < pages - 1 ? '' : 'disabled'} aria-label="Older trips">›</button>` : ''}
-      <input id="dq" class="dfilter" type="search" placeholder="Filter by name" value="${esc(S.dq)}" oninput="S.dq=this.value;S.hpage=0;renderPanel()" aria-label="Filter the history by name"></span></div>` : ''}
+      <input id="dq" class="dfilter" type="search" placeholder="Filter by name" value="${esc(S.dq)}" oninput="S.dq=this.value;renderPanel()" aria-label="Filter the history by name"></div>` : ''}
     ${shown.length ? shown.map(stub).join('') : `<div class="hint">${trips.length ? 'No trips by that name.' : 'No trips recorded yet. Every time someone takes or returns this car with its chip or QR code, it shows up here with their name for ' + DAYS + ' days.'}</div>`}
   </div>`;
 }
