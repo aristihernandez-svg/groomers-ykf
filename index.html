@@ -5655,6 +5655,11 @@ function markCarReturned(key) {
   toast('↩️ Marked as back at base');
   if (db) db.collection('crewCarData').doc('all').update({ [key + '.trip.out']: false, [key + '.trip.backAt']: at, [key + '.trip.returnedBy']: '(marked in app)' })
     .catch(e => console.log('markCarReturned failed:', e));
+  // close the same trip in the 60-day trip log (crewCarData/trip_<car>_<time taken>, written by crew-access.html)
+  const t = Date.parse(d.trip.outAt || '');
+  if (db && !isNaN(t)) db.collection('crewCarData').doc('trip_' + key + '_' + t)
+    .set({ kind: 'trip', car: key, by: d.trip.by || null, outAt: d.trip.outAt, backAt: at, returnedBy: '(marked in app)' }, { merge: true })
+    .catch(e => console.log('Trip log failed:', e));
 }
 function markDamageHandled(key) {
   const d = carData(key);

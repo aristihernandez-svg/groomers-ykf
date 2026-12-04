@@ -256,12 +256,24 @@ async function copyGroomersPhone() {
 }
 
 // ── Saves: only this car's trip / lastUse / damage, never the rest of the shared record ──
+// 60-day trip log (Dec 2026, for the management board crew-cars.html): one record per trip, kept in crewCarData as
+// trip_<car>_<time taken>, so taking and returning the car write the same record. Records are never deleted from
+// here; the board only shows the last 60 days.
+function tripDocId(key, outAt) { const t = Date.parse(outAt || ''); return 'trip_' + key + '_' + (isNaN(t) ? 'r' + Date.now() : t); }
+function logTrip(key, outAt, fields) {
+  const rec = Object.assign({kind: 'trip', car: key}, fields);
+  rec.outAt = outAt || fields.backAt || new Date().toISOString();   // a return with no recorded take still shows up
+  if (!outAt) rec.noTake = true;
+  return db.collection('crewCarData').doc(tripDocId(key, outAt)).set(rec, {merge: true}).catch(e => console.log('Trip log failed:', e));
+}
 async function takeCar(key) {
   const name=(document.getElementById('inName')?.value||'').trim();
   if(!name){toast('⚠️ Please enter your name');return;}
   const car=CREW_CARS.find(c=>c.key===key);
   try {
-    await db.collection('crewCarData').doc('all').set({[key]: {trip:{out:true, by:name, outAt:new Date().toISOString(), backAt:null, returnedBy:null}}}, {merge:true});
+    const outAt=new Date().toISOString();
+    await db.collection('crewCarData').doc('all').set({[key]: {trip:{out:true, by:name, outAt, backAt:null, returnedBy:null}}}, {merge:true});
+    logTrip(key, outAt, {by:name, backAt:null, returnedBy:null, damage:null});
     finish('out', `Have a good trip, ${esc(name)}!`, `The ${esc(car?car.name:key)} is marked as out with you since ${hhmm(new Date().toISOString())}.<br>Tap the chip or scan the QR again when you bring it back.`);
   } catch(e){ toast('❌ Save failed — check connection'); }
 }
@@ -273,10 +285,12 @@ async function returnCar(key) {
   if(_damage && !text){toast('⚠️ Please describe the damage');return;}
   const car=CREW_CARS.find(c=>c.key===key);
   const at=new Date().toISOString();
+  const prev=(carData[key]||{}).trip||{};   // the trip being closed (read before the save changes it)
   const patch={trip:{out:false, backAt:at, returnedBy:name}, lastUse:{name, at, damage:!!_damage}};
   if(_damage) patch.damage={text, by:name, at, open:true};
   try {
     await db.collection('crewCarData').doc('all').set({[key]: patch}, {merge:true});
+    logTrip(key, prev.out ? prev.outAt : null, {by: prev.out ? (prev.by || null) : null, backAt:at, returnedBy:name, damage:_damage ? text : null});
     if(_damage) {
       db.collection('mxNotifQueue').add({
         title:`🚗 Damage reported — ${car?car.name:key}`,

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#090D15">
+<title>Crew Cars · All Bases</title>
+<link rel="icon" type="image/png" sizes="32x32" href="cars/groomers-icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="cars/groomers-icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<style>
+/* Management board (Dec 2026): every base's crew cars on one read-only page, made for a computer screen.
+   One column per base; tap a car for its record and the last 60 days of who had it. Nothing here writes anything. */
+:root{
+  --bg:#090D15; --panel:#0F1626; --panel2:#141D31; --line:#1B2640; --line2:#27344F;
+  --t1:#EEF2FB; --t2:#A5B0C6; --t3:#68748E; --acc:#5B9BE6; --amber:#F5B041; --red:#F87171; --green:#4ADE80;
+  --ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --disp:'Space Grotesk','Inter',sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--t1);font:14px/1.45 var(--ui);min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit}
+.mono{font-family:var(--mono)}
+
+/* top bar */
+header.top{position:sticky;top:0;z-index:20;background:rgba(9,13,21,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;padding:14px 28px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand img{width:38px;height:38px}
+.brand h1{font:700 22px/1.1 var(--disp);margin:0;letter-spacing:-.01em}
+.brand .sub{font-size:12px;color:var(--t3);margin-top:2px}
+.filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel);color:var(--t2);border-radius:999px;padding:7px 14px 7px 12px;font-weight:600;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s}
+.chip:hover{border-color:#3A4A6C}
+.chip b{font:700 15px var(--mono);color:var(--t1)}
+.chip i{width:8px;height:8px;border-radius:50%;display:block}
+.chip.on{border-color:var(--acc);background:rgba(91,155,230,.15);color:var(--t1)}
+.chip:focus-visible,.car:focus-visible,.x:focus-visible,.trow:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.right{display:flex;align-items:center;gap:18px}
+.search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:0 10px 0 12px;width:330px}
+.search:focus-within{border-color:var(--acc)}
+.search svg{flex:none;color:var(--t3)}
+.search input{background:none;border:0;color:var(--t1);font:14px var(--ui);padding:10px 0;width:100%;outline:none;min-width:0}
+.search input::placeholder{color:var(--t3)}
+.search kbd{font:600 11px var(--mono);color:var(--t3);border:1px solid var(--line2);border-radius:5px;padding:1px 6px}
+.clock{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
+.clock .t{font:700 15px var(--mono)}
+.clock .s{font-size:11.5px;color:var(--t3);display:flex;align-items:center;gap:6px}
+.live{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(74,222,128,.16)}
+.live.warn{background:var(--amber);box-shadow:0 0 0 3px rgba(245,176,65,.16)}
+
+/* search results */
+.results{width:100%;max-width:1840px;margin:20px auto 0;padding:0 28px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.box h2{font:700 16px var(--disp);margin:0 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.box h2 small{font:500 13px var(--ui);color:var(--t3)}
+
+/* base columns */
+main.cols{width:100%;max-width:1840px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:20px 28px 28px;align-items:start;flex:1}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}
+.bh{padding:16px 18px 14px;border-bottom:1px solid var(--line)}
+.bh .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.code{font:700 28px/1 var(--disp);letter-spacing:.02em}
+.bn{font-size:12px;color:var(--t3);margin-top:4px}
+.counts{display:flex;gap:14px;font-size:13px;color:var(--t2);flex-wrap:wrap}
+.counts b{font:700 14px var(--mono);color:var(--t1)}
+.counts .o b{color:var(--amber)} .counts .r b{color:var(--red)}
+.ratio{display:flex;height:5px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:13px;gap:2px}
+.ratio span{display:block;height:100%}
+.list{display:flex;flex-direction:column;gap:3px;padding:8px}
+.car{all:unset;box-sizing:border-box;display:grid;grid-template-columns:88px minmax(0,1fr) 84px;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent;transition:background .12s,opacity .12s}
+.car:hover{background:var(--panel2)}
+.car.is-out{background:rgba(245,176,65,.065);border-color:rgba(245,176,65,.22)}
+.car.is-out:hover{background:rgba(245,176,65,.11)}
+.car.dim{opacity:.28}
+.ph{width:88px;height:52px;display:flex;align-items:center;justify-content:center}
+.ph img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(0,0,0,.5))}
+.nm{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;min-width:0}
+.nm .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plate{font:800 10px var(--mono);letter-spacing:1px;color:#111;background:#F5E642;border-radius:3px;padding:1px 5px;flex:none}
+.st{font-size:13px;color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .who{color:var(--amber);font-weight:700}
+.st .home{color:var(--green);font-weight:600}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;background:rgba(248,113,113,.13);color:#FCA5A5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag.a{background:rgba(245,176,65,.13);color:#FCD38B}
+.tag.n{background:var(--line);color:var(--t2)}
+.nums{text-align:right;font:600 12.5px var(--mono);color:var(--t2);min-width:0}
+.gauge{height:6px;border-radius:4px;background:var(--line2);overflow:hidden;margin:0 0 5px auto;width:100%}
+.gauge span{display:block;height:100%;border-radius:4px}
+.nums .km{color:var(--t3);font-size:11.5px;margin-top:2px;white-space:nowrap}
+.empty,.err{padding:22px 18px;color:var(--t3);font-size:13px}
+.err{color:#FCA5A5}
+
+footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var(--t3);font-size:12px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+
+/* car record (right panel) */
+.drawer{position:fixed;inset:0;z-index:50}
+.scrim{position:absolute;inset:0;background:rgba(3,6,12,.62)}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(680px,100%);background:var(--panel);border-left:1px solid var(--line2);overflow-y:auto;box-shadow:-24px 0 60px rgba(0,0,0,.5);animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(28px);opacity:.5}}
+.dh{position:sticky;top:0;background:var(--panel);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 24px 14px;z-index:2;border-bottom:1px solid var(--line)}
+.eyebrow{font:700 11px var(--mono);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.dh h2{font:700 24px/1.15 var(--disp);margin:3px 0 2px;letter-spacing:-.01em}
+.dh .meta{font-size:13px;color:var(--t2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.x{all:unset;cursor:pointer;flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--t2);border:1px solid var(--line2);font-size:16px}
+.x:hover{color:var(--t1);border-color:#3A4A6C}
+.hero{margin:16px 24px 0;height:168px;border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+.hero img{max-height:138px;max-width:86%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.sbox{margin:14px 24px 0;padding:14px 16px;border-radius:14px;border:1px solid;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}
+.sbox.out{background:rgba(245,176,65,.08);border-color:rgba(245,176,65,.35)}
+.sbox.in{background:rgba(74,222,128,.06);border-color:rgba(74,222,128,.28);grid-template-columns:1fr}
+.sbox .k{font:700 11px var(--ui);letter-spacing:.12em;text-transform:uppercase}
+.sbox.out .k{color:var(--amber)} .sbox.in .k{color:var(--green)}
+.sbox .who{font:700 20px var(--disp)}
+.sbox .s{font-size:13px;color:var(--t2);grid-column:1}
+.sbox .big{grid-row:1/4;grid-column:2;text-align:right;font:700 22px var(--mono);color:var(--amber)}
+.sbox .big small{display:block;font:500 11px var(--ui);color:var(--t3)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 24px 0}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.tile .l{font-size:10.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.tile .v{font:700 16px var(--mono);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .d{font-size:11.5px;color:var(--t3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{margin:22px 24px 0}
+.sec h3{font:700 11.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin:0 0 9px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.issues{display:flex;flex-direction:column;gap:6px}
+.issue{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:9px 12px;border-radius:10px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.22);font-size:13.5px}
+.issue.a{background:rgba(245,176,65,.07);border-color:rgba(245,176,65,.22)}
+.note{padding:11px 13px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:13.5px;color:var(--t2);white-space:pre-wrap;overflow-wrap:anywhere}
+.note b{color:var(--t1)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dfilter{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--t1);font:13px var(--ui);padding:6px 10px;width:170px;outline:none;text-transform:none;letter-spacing:0}
+.dfilter:focus{border-color:var(--acc)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
+.trips th{text-align:left;font-size:11px;color:var(--t3);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line2);background:var(--panel2);white-space:nowrap}
+.trips td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.trips tr:last-child td{border-bottom:0}
+.trips td.m{font-family:var(--mono);font-size:12px;color:var(--t2);white-space:nowrap}
+.trips .still{color:var(--amber);font-weight:700}
+.trips .dmg{color:#FCA5A5}
+.trow{cursor:pointer}
+.trow:hover td{background:var(--panel2)}
+.hint{font-size:12px;color:var(--t3);margin-top:8px;line-height:1.5}
+.pad{height:30px}
+
+@media (max-width:1180px){
+  header.top{grid-template-columns:1fr auto}
+  .filters{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+  .search{width:270px}
+}
+@media (max-width:920px){ main.cols{grid-template-columns:1fr} }
+@media (max-width:640px){
+  header.top{grid-template-columns:1fr;padding:12px 16px;gap:12px}
+  .right{flex-direction:column;align-items:stretch;gap:10px}
+  .search{width:100%}
+  .clock{align-items:flex-start}
+  main.cols,.results{padding-left:16px;padding-right:16px}
+  footer{padding-left:16px;padding-right:16px}
+  .car{grid-template-columns:70px minmax(0,1fr) 66px;gap:10px}
+  .ph{width:70px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dh,.hero,.sbox,.tiles,.sec{margin-left:16px;margin-right:16px}
+  .dh{padding-left:16px;padding-right:16px;margin:0}
+}
+@media (prefers-reduced-motion:reduce){ .panel{animation:none} .car,.chip{transition:none} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><img src="cars/groomies-emblem.svg" alt=""><div><h1>Crew Cars</h1><div class="sub">All bases · view only</div></div></div>
+  <div class="filters" id="filters" role="group" aria-label="Show"></div>
+  <div class="right">
+    <label class="search" title="Search a person's name, a car or a plate">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search a name or car · last 60 days" autocomplete="off" spellcheck="false" aria-label="Search a name or car in the last 60 days">
+      <kbd>/</kbd>
+    </label>
+    <div class="clock"><div class="t" id="clock"></div><div class="s"><i class="live" id="live"></i><span id="liveTxt">Connecting…</span></div></div>
+  </div>
+</header>
+
+<section class="results" id="results" hidden></section>
+<main class="cols" id="cols"></main>
+<footer>
+  <span>Read only: nothing can be changed from this page. Who has a car updates the moment someone takes or returns it with its chip or QR code.</span>
+  <span id="gpsNote">Fuel, battery and engine from the car's GPS tracker, every 2 minutes.</span>
+</footer>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="scrim" id="scrim"></div>
+  <aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+// ── Where everything comes from ──────────────────────────────────────────────────────────────────────────────
+// Each base's own baseConfig.js (its Firebase project + built-in cars), its appConfig/customCrewCars (cars added in
+// the app, pictures in appConfig/crewCarImg_<key>), crewCarData/all (who has each car, km, papers, damage…) and the
+// 60-day trip log crewCarData/trip_<car>_<time taken> written by its crew-access.html. Live GPS readings come from the
+// shared Bouncie worker. This page only ever reads.
+const ROOT = 'https://aristihernandez-svg.github.io/';
+const WORKER = 'https://bouncie-proxy.skycare.workers.dev';
+const DAYS = 60;
+const BASES = [
+  {id: 'ykf', code: 'YKF', repo: 'groomers-ykf'},
+  {id: 'yav', code: 'YAV', repo: 'groomers-yav'},
+  {id: 'yxl', code: 'YXL', repo: 'groomers-yxl'},
+].map(b => Object.assign(b, {url: ROOT + b.repo + '/', db: null, builtIn: [], custom: [], imgs: {}, data: {}, trips: {}, err: '', ready: false}));
+const S = {bouncie: {}, bouncieAt: null, bouncieErr: false, filter: 'all', q: '', open: null, dq: ''};
+
+// ── Engine fault codes in plain English (same list as the Groomies app) ──
+const DTC_TEXT = {
+  P0011: 'Camshaft timing over-advanced (bank 1)', P0012: 'Camshaft timing over-retarded (bank 1)', P0014: 'Exhaust camshaft timing over-advanced (bank 1)',
+  P0016: 'Crankshaft / camshaft position mismatch (bank 1)', P0017: 'Crankshaft / exhaust camshaft position mismatch (bank 1)',
+  P0101: 'Mass air flow sensor reading out of range', P0102: 'Mass air flow sensor reading low', P0103: 'Mass air flow sensor reading high',
+  P0106: 'Manifold pressure (MAP) sensor reading out of range', P0113: 'Intake air temperature sensor reading high',
+  P0116: 'Engine coolant temperature sensor out of range', P0117: 'Engine coolant temperature sensor reading low', P0118: 'Engine coolant temperature sensor reading high',
+  P0121: 'Throttle position sensor out of range', P0122: 'Throttle position sensor reading low', P0123: 'Throttle position sensor reading high',
+  P0125: 'Engine takes too long to warm up', P0128: 'Coolant thermostat — engine running cooler than it should',
+  P0131: 'Oxygen sensor reading low (bank 1, sensor 1)', P0133: 'Oxygen sensor responding slowly (bank 1, sensor 1)', P0135: 'Oxygen sensor heater problem (bank 1, sensor 1)',
+  P0137: 'Oxygen sensor reading low (bank 1, sensor 2)', P0138: 'Oxygen sensor reading high (bank 1, sensor 2)', P0141: 'Oxygen sensor heater problem (bank 1, sensor 2)',
+  P0155: 'Oxygen sensor heater problem (bank 2, sensor 1)', P0161: 'Oxygen sensor heater problem (bank 2, sensor 2)',
+  P0171: 'Engine running too lean (bank 1) — often a vacuum leak', P0172: 'Engine running too rich (bank 1)',
+  P0174: 'Engine running too lean (bank 2) — often a vacuum leak', P0175: 'Engine running too rich (bank 2)',
+  P0201: 'Fuel injector circuit — cylinder 1', P0202: 'Fuel injector circuit — cylinder 2', P0203: 'Fuel injector circuit — cylinder 3', P0204: 'Fuel injector circuit — cylinder 4',
+  P0221: 'Throttle position sensor B out of range', P0222: 'Throttle position sensor B reading low', P0223: 'Throttle position sensor B reading high',
+  P0300: 'Random / multiple cylinder misfire', P0301: 'Cylinder 1 misfire', P0302: 'Cylinder 2 misfire', P0303: 'Cylinder 3 misfire', P0304: 'Cylinder 4 misfire',
+  P0305: 'Cylinder 5 misfire', P0306: 'Cylinder 6 misfire', P0307: 'Cylinder 7 misfire', P0308: 'Cylinder 8 misfire',
+  P0325: 'Knock sensor circuit (bank 1)', P0335: 'Crankshaft position sensor circuit', P0340: 'Camshaft position sensor circuit (bank 1)',
+  P0351: 'Ignition coil A circuit', P0352: 'Ignition coil B circuit', P0353: 'Ignition coil C circuit', P0354: 'Ignition coil D circuit',
+  P0401: 'EGR flow too low', P0411: 'Secondary air injection — incorrect flow',
+  P0420: 'Catalytic converter not working efficiently (bank 1)', P0430: 'Catalytic converter not working efficiently (bank 2)',
+  P0440: 'Fuel vapour (EVAP) system problem', P0441: 'EVAP system — incorrect purge flow', P0442: 'EVAP system — small leak (often the gas cap)',
+  P0446: 'EVAP vent control circuit', P0455: 'EVAP system — large leak (check the gas cap)', P0456: 'EVAP system — very small leak (often the gas cap)', P0457: 'EVAP leak — gas cap loose or off',
+  P0500: 'Vehicle speed sensor problem', P0505: 'Idle air control system problem', P0506: 'Idle speed lower than expected', P0507: 'Idle speed higher than expected',
+  P0562: 'System voltage low (battery / charging)', P0563: 'System voltage high (charging system)',
+  P0601: 'Engine computer memory error', P0603: 'Engine computer memory reset error', P0606: 'Engine computer processor fault',
+  P0700: 'Transmission control system problem', P0705: 'Transmission range (gear position) sensor', P0715: 'Transmission input speed sensor',
+  P0720: 'Transmission output speed sensor', P0730: 'Transmission — incorrect gear ratio', P0740: 'Torque converter clutch circuit', P0750: 'Transmission shift solenoid A',
+  P2096: 'Fuel trim too lean after the catalytic converter (bank 1)', P2097: 'Fuel trim too rich after the catalytic converter (bank 1)',
+  P2101: 'Throttle actuator control motor range', P2135: 'Throttle position sensors disagree',
+  U0100: 'Lost communication with the engine computer', U0101: 'Lost communication with the transmission computer', U0121: 'Lost communication with the ABS module',
+};
+function dtcInfo(x) {
+  const code = String(typeof x === 'string' ? x : (x && (x.code || x.dtc)) || '').trim().toUpperCase();
+  const given = x && typeof x === 'object' ? [].concat(x.name || x.description || x.desc || []).filter(Boolean).join(' · ') : '';
+  if (given) return {code, text: given};
+  if (DTC_TEXT[code]) return {code, text: DTC_TEXT[code]};
+  // not in the list: say what the code's family covers
+  const fam = {B: 'Body (airbags, lights, comfort)', C: 'Chassis (brakes, steering, suspension)', U: 'Communication between the car\'s computers'}[code[0]];
+  if (fam) return {code, text: fam + ' problem'};
+  const area = {'0': 'Fuel & air', '1': 'Fuel & air', '2': 'Fuel & air', '3': 'Ignition / misfire', '4': 'Emissions control', '5': 'Speed / idle control', '6': 'Engine computer', '7': 'Transmission', '8': 'Transmission', '9': 'Transmission'}[code[2]];
+  return {code, text: (area ? area + ' problem' : 'Engine problem') + (code[1] === '1' ? ' (maker-specific code)' : '')};
+}
+// what to show for the check-engine light: each code with its meaning, or an honest "no code sent"
+function engineFaults(b) {
+  const list = (b && Array.isArray(b.dtcList) ? b.dtcList : []).map(dtcInfo).filter(d => d.code);
+  return list.length ? list.map(d => `${d.code} · ${d.text}`) : ['Bouncie didn\'t send a fault code — have it scanned'];
+}
+
+// ── small helpers ──
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const FUEL = {'Empty': 0, '1/4': .25, '1/2': .5, '3/4': .75, 'Full': 1};
+const isoDay = d => d.toLocaleDateString('en-CA');
+const tm = iso => iso ? new Date(iso).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}) : '';
+const dayLbl = iso => { if (!iso) return ''; const d = new Date(iso), t = new Date(); const y = new Date(t); y.setDate(t.getDate() - 1);
+  return isoDay(d) === isoDay(t) ? 'Today' : isoDay(d) === isoDay(y) ? 'Yesterday' : d.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}); };
+const when = iso => iso ? dayLbl(iso) + ' ' + tm(iso) : '';
+const dateOnly = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+function span(ms) { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60;
+  if (h < 48) return h + ' h' + (r ? ' ' + r + ' min' : ''); return Math.floor(h / 24) + ' days ' + (h % 24) + ' h'; }
+const since = iso => span(Date.now() - Date.parse(iso));
+const ago = iso => { if (!iso) return ''; const ms = Date.now() - Date.parse(iso); return ms < 90e3 ? 'just now' : span(ms) + ' ago'; };
+const fuelCol = p => p == null ? '#68748E' : p <= .15 ? '#EF4444' : p <= .25 ? '#F59E0B' : '#22C55E';
+const CAR_BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><path d="M8 42c0-6 3-9 9-10l14-12c3-2 6-3 10-3h30c4 0 7 1 10 4l11 11c9 1 18 3 20 7v7c0 2-2 4-4 4H12c-2 0-4-2-4-4z" fill="#2A3650"/><circle cx="32" cy="48" r="8" fill="#0F1626" stroke="#3A4A6C" stroke-width="3"/><circle cx="90" cy="48" r="8" fill="#0F1626" stroke="#3A4A6C" stroke-width="3"/></svg>');
+
+// ── loading ──
+async function loadBase(b) {
+  try {
+    const txt = await (await fetch(b.url + 'baseConfig.js', {cache: 'no-cache'})).text();
+    b.cfg = new Function(txt + '\n;return BASE_CONFIG;')();
+  } catch (e) { b.err = 'Could not reach ' + b.code + ' — check the internet connection.'; schedule(); return; }
+  b.builtIn = (b.cfg.crewCars || []).map(c => Object.assign({}, c, {img: c.img ? (/^(data:|https?:)/.test(c.img) ? c.img : b.url + c.img) : null}));
+  b.db = firebase.initializeApp(b.cfg.firebaseConfig, b.id).firestore();
+  const fail = what => e => { console.log(b.code, what, e); b.err = 'Could not load ' + b.code + '\'s ' + what + '.'; schedule(); };
+  b.db.collection('crewCarData').doc('all').onSnapshot(s => { b.data = s.exists ? s.data() : {}; b.ready = true; b.err = ''; schedule(); }, fail('cars'));
+  b.db.collection('appConfig').doc('customCrewCars').onSnapshot(async s => {
+    b.custom = ((s.exists && s.data().cars) || []).filter(c => !c.retired);
+    await Promise.all(b.custom.filter(c => !b.imgs[c.key] || b.imgs[c.key].at !== c.imgAt).map(c =>
+      b.db.collection('appConfig').doc('crewCarImg_' + c.key).get()
+        .then(d => { if (d.exists && d.data().img) b.imgs[c.key] = {img: d.data().img, at: c.imgAt}; }).catch(() => {})));
+    schedule(); fetchBouncieSoon();
+  }, fail('car list'));
+  const from = new Date(Date.now() - (DAYS + 1) * 864e5).toISOString();
+  b.db.collection('crewCarData').where('outAt', '>=', from).onSnapshot(s => {
+    const t = {}; s.docs.forEach(d => { const x = d.data(); if (x && x.kind === 'trip' && x.car) t[d.id] = x; }); b.trips = t; schedule();
+  }, e => console.log(b.code, 'trip log', e));
+}
+let _bt = null;
+function fetchBouncieSoon() { clearTimeout(_bt); _bt = setTimeout(fetchBouncie, 400); }
+async function fetchBouncie() {
+  const pairs = BASES.flatMap(b => b.custom.filter(c => c.bouncieImei).map(c => c.key + ':' + c.bouncieImei));
+  try {
+    const r = await fetch(WORKER + '/vehicles' + (pairs.length ? '?add=' + encodeURIComponent(pairs.join(',')) : ''));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    S.bouncie = await r.json(); S.bouncieAt = new Date().toISOString(); S.bouncieErr = false;
+  } catch (e) { console.log('GPS readings:', e.message); S.bouncieErr = true; }
+  schedule();
+}
+
+// ── what each car looks like right now (same rules as the app's Crew Cars page) ──
+function carsOf(b) {
+  const keys = new Set(b.builtIn.map(c => c.key));
+  return [...b.builtIn, ...b.custom.filter(c => !keys.has(c.key)).map(c => Object.assign({}, c, {img: (b.imgs[c.key] || {}).img || null}))];
+}
+function view(b, car) {
+  const d = b.data[car.key] || {}, bo = S.bouncie[car.key], bOk = !!(bo && bo.status === 'ok');
+  let km = parseInt(d.currentKm) || 0, kmGps = false;
+  const base = parseFloat(d.bouncieBaseline), bkm = parseFloat(d.bouncieBaseKm);
+  if (bOk && bo.odometer != null && !isNaN(base) && !isNaN(bkm)) km = Math.round(bkm + Math.max(0, bo.odometer - base));
+  else if (!km && bOk && bo.odometer) { km = Math.round(bo.odometer); kmGps = true; }
+  const ns = parseInt(d.nextServiceKm) || 0, svc = km && ns ? Math.max(0, ns - km) : null;
+  const fuelPct = bOk && bo.fuelLevel != null ? bo.fuelLevel / 100 : (d.fuel in FUEL ? FUEL[d.fuel] : null);
+  const fuelTxt = bOk && bo.fuelLevel != null ? Math.round(bo.fuelLevel) + '%' : (d.fuel || '—');
+  const mil = bOk && !!bo.milOn, batt = bOk && ['low', 'critical', 'shutdown'].includes(bo.battery);
+  const dmg = d.damage && d.damage.open ? d.damage : null;
+  const today = isoDay(new Date()), soon = isoDay(new Date(Date.now() + 30 * 864e5));
+  const papers = [['Registration', d.regExpiry], ['Insurance', d.insuranceExpiry]].map(([l, v]) =>
+    !v ? null : v < today ? ['r', '📄', l + ' expired ' + dateOnly(v)] : v <= soon ? ['a', '📄', l + ' ends ' + dateOnly(v)] : null).filter(Boolean);
+  const issues = [];
+  if (dmg) issues.push(['r', '🚨', 'Damage: ' + (dmg.text || 'reported')]);
+  if (mil) engineFaults(bo).forEach(f => issues.push(['r', '⚠️', 'Check engine · ' + f, 'Check engine' + (/^[PBCU][0-9A-F]{4} ·/.test(f) ? ' ' + f.slice(0, 5) : '')]));
+  if (batt) issues.push(['r', '🔋', 'Battery ' + bo.battery]);
+  if (fuelPct != null && fuelPct <= .25) issues.push(['r', '⛽', 'Low fuel · ' + fuelTxt]);
+  if (svc != null && svc <= 500) issues.push(['a', '🛢️', 'Oil change due in ' + svc.toLocaleString('en-CA') + ' km']);
+  issues.push(...papers);
+  const trip = d.trip || {}, out = !!trip.out;
+  return {b, car, d, bo, bOk, km, kmGps, svc, fuelPct, fuelTxt, mil, batt, dmg, issues, out, trip,
+    level: issues.some(i => i[0] === 'r') ? 'r' : issues.length ? 'a' : 'ok', img: car.img || CAR_BLANK};
+}
+function tripsFor(b, key) {
+  const cut = Date.now() - DAYS * 864e5, m = {};
+  for (const [id, t] of Object.entries(b.trips)) if (t.car === key) m[id] = t;
+  // the current trip may be older than the log (or its log write may still be on its way)
+  const tr = (b.data[key] || {}).trip;
+  if (tr && tr.outAt) { const id = 'trip_' + key + '_' + Date.parse(tr.outAt);
+    if (!m[id]) m[id] = {car: key, by: tr.by, outAt: tr.outAt, backAt: tr.out ? null : tr.backAt, returnedBy: tr.out ? null : tr.returnedBy}; }
+  return Object.values(m).filter(t => Date.parse(t.outAt) >= cut).sort((x, y) => Date.parse(y.outAt) - Date.parse(x.outAt));
+}
+const allViews = () => BASES.flatMap(b => b.cfg ? carsOf(b).map(c => view(b, c)) : []);
+const FILTERS = [
+  {k: 'all',  label: 'All cars',     dot: '#5B9BE6', test: () => true},
+  {k: 'out',  label: 'Out now',      dot: '#F5B041', test: v => v.out},
+  {k: 'attn', label: 'Need a look',  dot: '#F87171', test: v => v.issues.length > 0},
+  {k: 'fuel', label: 'Low fuel',     dot: '#F59E0B', test: v => v.fuelPct != null && v.fuelPct <= .25},
+];
+
+// ── search: a person's name, a car or a plate ──
+const qn = () => S.q.trim().toLowerCase();
+function carMatches(v, q) {
+  if ([v.car.name, v.car.plate, v.b.code].some(x => String(x || '').toLowerCase().includes(q))) return true;
+  return tripsFor(v.b, v.car.key).some(t => [t.by, t.returnedBy].some(x => String(x || '').toLowerCase().includes(q)));
+}
+function searchTrips(q) {
+  return BASES.flatMap(b => !b.cfg ? [] : carsOf(b).flatMap(c => tripsFor(b, c.key).map(t => ({b, c, t}))))
+    .filter(({b, c, t}) => [t.by, t.returnedBy, c.name, c.plate].some(x => String(x || '').toLowerCase().includes(q)))
+    .sort((x, y) => Date.parse(y.t.outAt) - Date.parse(x.t.outAt));
+}
+
+// ── drawing ──
+let _sched = null;
+function schedule() { if (_sched) return; _sched = requestAnimationFrame(() => { _sched = null; render(); }); }
+function render() {
+  const views = allViews();
+  document.getElementById('clock').textContent = new Date().toLocaleString('en-US', {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+  const loaded = BASES.filter(b => b.ready).length, bad = BASES.some(b => b.err) || S.bouncieErr;
+  document.getElementById('live').className = 'live' + (bad || loaded < BASES.length ? ' warn' : '');
+  document.getElementById('liveTxt').textContent = loaded < BASES.length && !BASES.some(b => b.err) ? 'Connecting…'
+    : BASES.some(b => b.err) ? 'A base is not loading' : S.bouncieErr ? 'Live · GPS readings unavailable' : 'Live' + (S.bouncieAt ? ' · GPS ' + tm(S.bouncieAt) : '');
+  document.getElementById('gpsNote').textContent = S.bouncieErr ? 'GPS readings could not be loaded; fuel shown is the last one logged by hand.' : 'Fuel, battery and engine from each car\'s GPS tracker, every 2 minutes.';
+
+  document.getElementById('filters').innerHTML = FILTERS.map(f => `<button class="chip${S.filter === f.k ? ' on' : ''}" aria-pressed="${S.filter === f.k}" onclick="setFilter('${f.k}')"><i style="background:${f.dot}"></i>${f.label} <b>${views.filter(f.test).length}</b></button>`).join('');
+
+  const q = qn(), f = FILTERS.find(x => x.k === S.filter);
+  // search results across every base
+  const res = document.getElementById('results');
+  if (q) {
+    const hits = searchTrips(q);
+    res.hidden = false;
+    res.innerHTML = `<div class="box"><h2>Trips matching “${esc(S.q.trim())}” <small>${hits.length ? hits.length + ' in the last ' + DAYS + ' days' : 'none in the last ' + DAYS + ' days'}</small></h2>
+      ${hits.length ? tripTable(hits.slice(0, 100), true) : `<div class="hint">Try part of a first name, a car (“van”, “Cruze”) or a plate. Trips are logged when someone takes or returns a car with its chip or QR code.</div>`}</div>`;
+  } else { res.hidden = true; res.innerHTML = ''; }
+
+  document.getElementById('cols').innerHTML = BASES.map(b => {
+    if (!b.cfg || (!b.ready && !b.err)) return `<section class="col"><div class="bh"><div class="code">${b.code}</div><div class="bn">Groomies ${b.code}</div></div><div class="${b.err ? 'err' : 'empty'}">${b.err ? esc(b.err) : 'Loading…'}</div></section>`;
+    const vs = carsOf(b).map(c => view(b, c));
+    const nOut = vs.filter(v => v.out).length, nAttn = vs.filter(v => v.issues.length).length;
+    const rank = v => v.out ? 0 : v.level === 'r' ? 1 : v.level === 'a' ? 2 : 3;
+    const shown = vs.filter(f.test).sort((x, y) => rank(x) - rank(y) || (x.out && y.out ? Date.parse(x.trip.outAt) - Date.parse(y.trip.outAt) : 0));
+    const home = vs.length - nOut;
+    return `<section class="col" aria-label="${b.code} crew cars">
+      <div class="bh"><div class="row"><div><div class="code">${b.code}</div><div class="bn">Groomies ${b.code}</div></div>
+        <div class="counts"><span><b>${vs.length}</b> cars</span><span class="o"><b>${nOut}</b> out</span><span class="r"><b>${nAttn}</b> need a look</span></div></div>
+        <div class="ratio" title="${home} at base · ${nOut} out">${home ? `<span style="flex:${home};background:#2F9E5F"></span>` : ''}${nOut ? `<span style="flex:${nOut};background:var(--amber)"></span>` : ''}</div></div>
+      ${b.err ? `<div class="err">${esc(b.err)}</div>` : ''}
+      <div class="list">${shown.length ? shown.map(v => carRow(v, q)).join('') : `<div class="empty">${vs.length ? 'No ' + b.code + ' cars match “' + esc(f.label) + '”.' : 'No cars yet.'}</div>`}</div>
+    </section>`;
+  }).join('');
+
+  if (S.open) renderPanel();
+}
+function carRow(v, q) {
+  const {car, out, trip, d} = v, lu = d.lastUse;
+  const st = out ? `<span class="who">🔑 ${esc(trip.by || 'Someone')}</span> · out ${since(trip.outAt)} <span style="color:var(--t3)">· since ${dayLbl(trip.outAt) === 'Today' ? '' : dayLbl(trip.outAt) + ' '}${tm(trip.outAt)}</span>`
+    : `<span class="home">At base</span>${lu && lu.at ? ` <span style="color:var(--t3)">· back from ${esc(lu.name)} ${ago(lu.at)}</span>` : ''}`;
+  const tags = v.issues.slice(0, 3).map(i => `<span class="tag${i[0] === 'a' ? ' a' : ''}" title="${esc(i[2])}">${i[1]} ${esc(i[3] || i[2])}</span>`).join('') + (v.issues.length > 3 ? `<span class="tag n">+${v.issues.length - 3} more</span>` : '');
+  const dim = q && !carMatches(v, q);
+  return `<button class="car${out ? ' is-out' : ''}${dim ? ' dim' : ''}" onclick="openCar('${v.b.id}','${car.key}')" aria-label="${esc(car.name)}, ${out ? 'out with ' + esc(trip.by) : 'at base'}">
+    <div class="ph"><img src="${esc(v.img)}" alt="" loading="lazy"></div>
+    <div style="min-width:0"><div class="nm"><span class="t">${esc(car.name)}</span></div>
+      <div class="st">${st}</div>${tags ? `<div class="tags">${tags}</div>` : ''}</div>
+    <div class="nums">${car.plate ? `<div style="margin-bottom:6px"><span class="plate">${esc(car.plate)}</span></div>` : ''}<div class="gauge"><span style="width:${v.fuelPct == null ? 0 : Math.round(v.fuelPct * 100)}%;background:${fuelCol(v.fuelPct)}"></span></div>
+      <div style="color:${v.fuelPct != null && v.fuelPct <= .25 ? '#FCA5A5' : 'var(--t2)'}">⛽ ${esc(v.fuelTxt)}</div><div class="km">${v.km ? v.km.toLocaleString('en-CA') + ' km' : '— km'}</div></div>
+  </button>`;
+}
+function tripTable(rows, withCar) {
+  return `<div class="tablewrap"><table class="trips"><thead><tr><th>Day</th><th>Driver</th>${withCar ? '<th>Car</th>' : ''}<th>Out</th><th>Back</th><th>Time out</th><th>Returned by</th><th>Damage</th></tr></thead><tbody>
+    ${rows.map(({b, c, t}) => `<tr${withCar ? ` class="trow" tabindex="0" onclick="openCar('${b.id}','${c.key}')" onkeydown="if(event.key==='Enter')openCar('${b.id}','${c.key}')"` : ''}>
+      <td class="m">${esc(dayLbl(t.outAt))}</td>
+      <td><b>${t.noTake ? '<span style="color:var(--t3);font-weight:500">not recorded</span>' : esc(t.by || '—')}</b></td>
+      ${withCar ? `<td>${esc(c.name)} <span class="mono" style="font-size:11px;color:var(--t3)">${b.code}</span></td>` : ''}
+      <td class="m">${t.noTake ? '—' : tm(t.outAt)}</td>
+      <td class="m">${t.backAt ? (dayLbl(t.backAt) !== dayLbl(t.outAt) ? esc(dayLbl(t.backAt)) + ' ' : '') + tm(t.backAt) : '<span class="still">still out</span>'}</td>
+      <td class="m">${t.noTake ? '—' : t.backAt ? span(Date.parse(t.backAt) - Date.parse(t.outAt)) : '<span class="still">' + since(t.outAt) + '</span>'}</td>
+      <td>${t.returnedBy ? esc(t.returnedBy) : '—'}</td>
+      <td>${t.damage ? `<span class="dmg">🚨 ${esc(t.damage)}</span>` : t.backAt ? '<span style="color:var(--t3)">None</span>' : ''}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+// ── a car's record (right panel) ──
+function openCar(bid, key) {
+  const was = S.open;
+  S.open = {bid, key}; S.dq = '';
+  try { history.replaceState(null, '', '#' + bid + '-' + key); } catch (e) {}
+  const dr = document.getElementById('drawer'); dr.hidden = false; document.body.style.overflow = 'hidden';
+  renderPanel(true);
+  if (!was) document.querySelector('#panel .x')?.focus();
+}
+function closeCar() {
+  S.open = null; document.getElementById('drawer').hidden = true; document.body.style.overflow = '';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
+function renderPanel(fresh) {
+  const p = document.getElementById('panel'), b = BASES.find(x => x.id === S.open.bid);
+  const car = b && b.cfg && carsOf(b).find(c => c.key === S.open.key);
+  if (!car) { p.innerHTML = `<div class="dh"><div><div class="eyebrow">${b ? b.code : ''}</div><h2 id="dTitle">${b && b.ready ? 'This car is no longer listed' : 'Loading…'}</h2></div><button class="x" onclick="closeCar()" aria-label="Close">✕</button></div>`; return; }
+  // keep the reader's place and what they are typing when live data redraws the panel
+  const top = fresh ? 0 : p.scrollTop, act = document.activeElement, typing = act && act.id === 'dq', caret = typing ? act.selectionStart : 0;
+  const v = view(b, car), d = v.d, tr = v.trip, lu = d.lastUse, bo = v.bo;
+  const trips = tripsFor(b, car.key), dq = S.dq.trim().toLowerCase();
+  const shownTrips = dq ? trips.filter(t => [t.by, t.returnedBy].some(x => String(x || '').toLowerCase().includes(dq))) : trips;
+  const tile = (l, val, sub, col) => `<div class="tile"><div class="l">${l}</div><div class="v"${col ? ` style="color:${col}"` : ''}>${val}</div>${sub ? `<div class="d">${sub}</div>` : ''}</div>`;
+  const gpsOld = v.bOk && bo.updatedAt && Date.now() - Date.parse(bo.updatedAt) > 3 * 864e5;
+  p.innerHTML = `
+    <div class="dh"><div style="min-width:0"><div class="eyebrow">${b.code} · ${esc(car.label || 'Crew car')}</div><h2 id="dTitle">${esc(car.name)}</h2>
+      <div class="meta">${car.plate ? `<span class="plate">${esc(car.plate)}</span>` : '<span>No plate yet</span>'}<span>·</span><span class="mono">${v.km ? v.km.toLocaleString('en-CA') + ' km' + (v.kmGps ? ' (GPS)' : '') : 'km not set'}</span></div></div>
+      <button class="x" onclick="closeCar()" aria-label="Close">✕</button></div>
+    <div class="hero" style="background:radial-gradient(120% 100% at 50% 100%,${esc(car.color || '#5B6B82')}55,var(--panel2) 72%)"><img src="${esc(v.img)}" alt=""></div>
+    ${v.out ? `<div class="sbox out"><div class="k">Key is out</div><div class="who">${esc(tr.by || 'Someone')}</div><div class="s">Took it ${esc(when(tr.outAt))}</div><div class="big">${since(tr.outAt)}<small>out so far</small></div></div>`
+      : `<div class="sbox in"><div class="k">Key is back</div><div class="who">At base</div><div class="s">${tr.backAt ? 'Returned by ' + esc(tr.returnedBy || '—') + ' · ' + esc(when(tr.backAt)) : lu && lu.at ? 'Last used by ' + esc(lu.name) + ' · ' + esc(when(lu.at)) : 'No trips recorded yet'}</div></div>`}
+    <div class="tiles">
+      ${tile('Fuel', esc(v.fuelTxt), v.bOk && bo.fuelLevel != null ? 'from GPS' : d.fuel ? 'logged by hand' : '', fuelCol(v.fuelPct))}
+      ${tile('Battery', v.bOk ? (v.batt ? esc(bo.battery) : 'Good') : '—', v.bOk ? '' : 'no GPS reading', v.batt ? '#F87171' : '')}
+      ${tile('Engine', v.bOk ? (v.mil ? 'Light on' : 'OK') : '—', v.mil ? (bo.dtcList && bo.dtcList.length ? bo.dtcList.length + ' code' + (bo.dtcList.length > 1 ? 's' : '') : 'no code sent') : '', v.mil ? '#F87171' : '')}
+      ${tile('Next oil change', v.svc != null ? v.svc.toLocaleString('en-CA') + ' km' : '—', d.nextServiceKm ? 'at ' + parseInt(d.nextServiceKm).toLocaleString('en-CA') + ' km' : 'not set', v.svc != null && v.svc <= 500 ? '#F5B041' : '')}
+      ${(() => { const p = v.issues.filter(i => i[1] === '📄'), set = d.regExpiry || d.insuranceExpiry;
+        return tile('Papers', p.some(i => i[0] === 'r') ? 'Expired' : p.length ? 'Ending soon' : set ? 'OK' : '—', p.length ? esc(p[0][2]) : set ? 'registration & insurance' : 'dates not set', p.some(i => i[0] === 'r') ? '#F87171' : p.length ? '#F5B041' : ''); })()}
+      ${tile('GPS tracker', v.bOk ? (gpsOld ? 'Silent' : 'Live') : 'None', v.bOk && bo.updatedAt ? 'last report ' + esc(ago(bo.updatedAt)) : 'not linked', v.bOk ? (gpsOld ? '#F5B041' : '#4ADE80') : '')}
+    </div>
+    ${v.issues.length ? `<div class="sec"><h3>Needs a look</h3><div class="issues">${v.issues.map(i => `<div class="issue${i[0] === 'a' ? ' a' : ''}"><span>${i[1]}</span><span>${esc(i[2])}</span></div>`).join('')}</div></div>` : ''}
+    ${v.dmg ? `<div class="sec"><h3>Open damage report</h3><div class="note"><b>${esc(v.dmg.by || '')}</b>${v.dmg.at ? ' · ' + esc(when(v.dmg.at)) : ''}\n${esc(v.dmg.text || '')}</div></div>` : ''}
+    ${d.crewNote ? `<div class="sec"><h3>Crew note</h3><div class="note">${esc(d.crewNote)}</div></div>` : ''}
+    <div class="sec"><h3>Papers</h3><div class="kv">${tile('Registration', d.regExpiry ? esc(dateOnly(d.regExpiry)) : 'Not set', '', '')}${tile('Insurance', d.insuranceExpiry ? esc(dateOnly(d.insuranceExpiry)) : 'Not set', '', d.insuranceExpiry && d.insuranceExpiry < isoDay(new Date()) ? '#F87171' : '')}</div></div>
+    <div class="sec"><h3><span>Last ${DAYS} days · ${trips.length} trip${trips.length === 1 ? '' : 's'}</span>${trips.length ? `<input id="dq" class="dfilter" type="search" placeholder="Filter by name" value="${esc(S.dq)}" oninput="S.dq=this.value;renderPanel()" aria-label="Filter trips by name">` : ''}</h3>
+      ${shownTrips.length ? tripTable(shownTrips.map(t => ({b, c: car, t})), false) : `<div class="hint">${trips.length ? 'No trips by that name.' : 'No trips recorded yet. Every time someone takes or returns this car with its chip or QR code, it shows up here with their name for ' + DAYS + ' days.'}</div>`}
+    </div>
+    <div class="pad"></div>`;
+  p.scrollTop = top;
+  if (typing) { const i = document.getElementById('dq'); if (i) { i.focus(); i.setSelectionRange(caret, caret); } }
+}
+
+function setFilter(k) { S.filter = S.filter === k && k !== 'all' ? 'all' : k; schedule(); }
+document.getElementById('scrim').addEventListener('click', closeCar);
+let _qt = null;
+document.getElementById('q').addEventListener('input', e => { clearTimeout(_qt); _qt = setTimeout(() => { S.q = e.target.value; schedule(); }, 120); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (S.open) closeCar(); else if (S.q) { const i = document.getElementById('q'); i.value = ''; S.q = ''; schedule(); } }
+  else if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('q').focus(); }
+});
+// a shared link to one car: …/crew-cars.html#yxl-yxlFocus
+function openFromHash() { const m = /^#(ykf|yav|yxl)-(.+)$/.exec(location.hash); if (m) openCar(m[1], decodeURIComponent(m[2])); }
+window.addEventListener('hashchange', openFromHash);
+
+BASES.forEach(loadBase);
+fetchBouncie();
+setInterval(fetchBouncie, 120000);
+setInterval(schedule, 30000);   // the clock and "out for …" times
+render();
+openFromHash();
+</script>
+</body>
+</html>
