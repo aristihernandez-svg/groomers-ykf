@@ -531,8 +531,10 @@ function setPTab(t) { S.ptab = t; S.dq = ''; renderPanel(true); }
 const AV_COLS = ['#F5B041', '#7FB3F5', '#7EE0A8', '#D9A6F5', '#F59E9E', '#6FD3D6', '#E9C46A', '#A3B8F5'];
 function avColor(n) { let h = 0; for (const ch of String(n || '').toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AV_COLS[h % AV_COLS.length]; }
 const avatar = n => n ? `<span class="av" style="background:${avColor(n)}">${esc(String(n).trim()[0] || '?').toUpperCase()}</span>` : `<span class="av" style="background:var(--line2);color:var(--t2)">?</span>`;
-function durShort(ms) { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60;
-  return h < 48 ? h + ' h' + (r ? ' ' + r : '') : Math.floor(h / 24) + ' d ' + (h % 24) + ' h'; }
+function durShort(ms) {   // spelled out so it never reads like a count: 50 min · 9 h 15 min · 8 days · 9 days 2 h
+  const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60;
+  if (h < 48) return h + ' h' + (r ? ' ' + r + ' min' : '');
+  const d = Math.floor(h / 24), hh = h % 24; return d + ' days' + (hh ? ' ' + hh + ' h' : ''); }
 const daysTo = iso => Math.round((Date.parse(iso + 'T12:00:00') - Date.now()) / 864e5);
 
 function renderPanel(fresh) {
