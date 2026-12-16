@@ -39,19 +39,17 @@ button{font:inherit;color:inherit}
 .nv:hover{color:var(--t1);background:#16171A}
 .nv.on{background:#1E1F23;color:var(--t1)}
 .nv:focus-visible,.dl:focus-visible,.sd:focus-visible,.cc:focus-visible,.back:focus-visible,.trow:focus-visible,.x:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+.rail .search{margin-top:14px}
 .search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-top:10px;color:var(--t3)}
 .search:focus-within{border-color:var(--t2)}
 .search input{background:none;border:0;color:var(--t1);font:13.5px var(--ui);padding:9px 0;width:100%;outline:none;min-width:0}
 .search input::placeholder{color:var(--t3)}
 .sep{height:1px;background:var(--line);margin:16px 0 10px}
-.dd{position:relative}
-.ddb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;color:var(--t1)}
-.ddb:hover{border-color:#5A5B62}
-.ddb .cv{margin-left:auto;color:var(--t3);transition:transform .15s}
-.ddb[aria-expanded="true"] .cv{transform:rotate(180deg)}
-.ddb:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
-.ddm{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#16171A;border:1px solid var(--line2);border-radius:12px;padding:4px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.ddm .nv{font-size:13.5px}
+.subs{display:flex;flex-direction:column;gap:1px;margin:2px 0 8px 22px;padding-left:9px;border-left:1px solid var(--line2)}
+.sv{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;font-size:13px;color:var(--t2)}
+.sv:hover{color:var(--t1);background:#16171A}
+.sv.on{color:var(--t1);background:#18191C}
+.sv:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
 .lbl{font-size:10.5px;letter-spacing:.12em;color:var(--t3);margin:0 0 6px 10px;text-transform:uppercase}
 .stage{padding:26px 30px 24px;min-width:0;display:flex;flex-direction:column}
 /* home: the four dials */
@@ -82,7 +80,10 @@ button{font:inherit;color:inherit}
 .cc .ph{height:120px;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 100% at 50% 100%,#24252B,#141518 70%);position:relative}
 .cc .ph img{max-height:94px;max-width:78%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
 .cc .ph .plate{position:absolute;top:10px;right:10px}
-.cc .bt{position:absolute;top:10px;left:10px;font-size:10.5px;letter-spacing:.1em;color:var(--t2)}
+.cc .tl{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.cc .bt{font-size:10.5px;letter-spacing:.1em;color:var(--t2)}
+.cc .att{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--t1)}
+.cc .att svg{flex:none}
 .cc .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
 .cc .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .cc .nm b{font-size:15.5px;font-weight:600}
@@ -112,6 +113,9 @@ footer{margin-top:auto;padding-top:34px;color:var(--t3);font-size:12px;display:f
   .rail nav .nv{width:auto;white-space:nowrap}
   .rail .sep,.rail .lbl,.strip{display:none}   /* on a phone the rail's base list (a scrolling row) switches bases */
   #baseNav .nv span[style*="margin-left:auto"]{display:none}
+  #baseNav{flex-wrap:wrap}
+  #baseNav .subs{order:99;flex-basis:100%;flex-direction:row;overflow-x:auto;margin:6px 0 0;padding:6px 0 0;border-left:0;border-top:1px solid var(--line)}
+  #baseNav .sv{white-space:nowrap;flex:none}
   .stage{padding:20px 16px}
   .head h2{font-size:44px}
 }
@@ -239,9 +243,6 @@ table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
   <div class="rt"><img src="cars/groomies-emblem.svg" alt=""><div><h1>Crew Cars</h1><div class="when"><span id="clock"></span><i class="live" id="live"></i><span id="liveTxt">Connecting…</span></div></div></div>
   <div class="lbl">Bases</div>
   <nav id="baseNav" aria-label="Bases"></nav>
-  <div class="sep"></div>
-  <div class="lbl">Show</div>
-  <div class="dd" id="dd"><button class="ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDD()"></button><div class="ddm" id="ddm" role="listbox" hidden></div></div>
   <label class="search" title="Search a person's name, a car or a plate">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search a name or car" autocomplete="off" spellcheck="false" aria-label="Search a name or car in the last 60 days">
@@ -508,12 +509,11 @@ function cardHtml(v, showBase) {
   const st = v.out ? `<div class="st o">${ICN.key}<span>Out with ${esc(trip.by || 'someone')} · since ${esc(when(trip.outAt))} · ${since(trip.outAt)}</span></div>`
     : `<div class="st">${ICN.car}<span>At base${backBy && backAt ? ` · back from ${esc(String(backBy).replace('(marked in app)', 'the app'))}, ${esc(dayLbl(backAt))}` : ''}</span></div>`;
   const lit = v.fuelPct == null ? 0 : Math.round(v.fuelPct * 20);
-  const ic = t => /engine/i.test(t) ? ICN.wrench : /battery/i.test(t) ? ICN.batt : /fuel/i.test(t) ? ICN.fuel : /damage/i.test(t) ? ICN.dmg : ICN.doc;
   return `<button class="cc${v.out ? ' o' : v.issues.length ? ' p' : ''}" onclick="openCar('${v.b.id}','${car.key}')" aria-label="${esc(car.name)}, ${v.out ? 'out with ' + esc(trip.by) : 'at base'}${v.issues.length ? ', needs a look' : ''}">
-    <div class="ph"><img src="${esc(v.img)}" alt="" loading="lazy">${showBase ? `<span class="bt">${v.b.code}</span>` : ''}${car.plate ? `<span class="plate">${esc(car.plate)}</span>` : ''}</div>
+    <div class="ph"><img src="${esc(v.img)}" alt="" loading="lazy">${showBase || v.issues.length ? `<span class="tl">${showBase ? `<span class="bt">${v.b.code}</span>` : ''}${v.issues.length ? `<span class="att"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 1.6 20.6h20.8z" fill="#F5F5F7" stroke="#F5F5F7" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.6v4.8M12 17.2v.3" stroke="#0B0C0E" stroke-width="2.2" stroke-linecap="round"/></svg>Attention</span>` : ''}</span>` : ''}${car.plate ? `<span class="plate">${esc(car.plate)}</span>` : ''}</div>
     <div class="bd"><div class="nm"><b>${esc(car.name)}</b><span>${esc(car.label || '')}${v.km ? ' · ' + v.km.toLocaleString('en-CA') + ' km' : ''}</span></div>${st}
       <div class="fu">${ICN.fuel}<span class="ticks">${Array.from({length: 20}, (_, i) => `<i class="${i < lit ? 'l' : ''}"></i>`).join('')}</span><span>${v.fuelPct == null ? 'No reading' : esc(v.fuelTxt) + (v.bOk && v.bo.fuelLevel != null ? '' : ' · by hand')}</span></div>
-      ${v.issues.length ? `<div class="iss">${v.issues.map(i => `<span title="${esc(i[2])}">${ic(i[2])}${esc((i[3] || i[2]).replace(/, \d{4}$/, ''))}</span>`).join('')}</div>` : '<div class="calm">Nothing to check</div>'}</div></button>`;
+      </div></button>`;
 }
 const rank = v => v.out ? 0 : v.level === 'r' ? 1 : v.level === 'a' ? 2 : 3;
 const sortCars = vs => vs.sort((x, y) => rank(x) - rank(y) || (x.out && y.out ? Date.parse(x.trip.outAt) - Date.parse(y.trip.outAt) : 0));
@@ -530,10 +530,8 @@ function render() {
   document.getElementById('liveTxt').textContent = loaded < BASES.length && !BASES.some(b => b.err) ? 'Connecting…'
     : BASES.some(b => b.err) ? 'A base is not loading' : S.bouncieErr ? 'Live · no GPS' : 'Live';
   document.getElementById('gpsNote').textContent = S.bouncieErr ? 'GPS readings could not be loaded; fuel shown is the last one logged by hand.' : 'Fuel, battery and engine from each car\'s GPS tracker, every 2 minutes.';
-  const cur = VIEWS.find(x => x.k === S.filter) || VIEWS[0];
-  document.getElementById('ddb').innerHTML = `${ICN[cur.ic]}${cur.label}<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
-  document.getElementById('ddm').innerHTML = VIEWS.map(f => `<button class="nv${S.filter === f.k ? ' on' : ''}" role="option" aria-selected="${S.filter === f.k}" onclick="pickView('${f.k}')">${ICN[f.ic]}${f.label}</button>`).join('');
-  document.getElementById('baseNav').innerHTML = `<button class="nv${!S.base ? ' on' : ''}" onclick="setBase(null)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="3.5"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="3.5"/></svg>All bases</button>` + BASES.map(b => `<button class="nv${S.base === b.id ? ' on' : ''}" onclick="setBase('${b.id}')" aria-label="${b.code} · ${esc(b.city || b.label)}"><span style="width:24px;height:24px;flex:none">${dialSvg(b, 30, false)}</span>${b.code}<span style="margin-left:auto;font-size:11px;color:var(--t3)">${esc(b.city || '')}</span></button>`).join('');
+  const subs = `<div class="subs" role="group" aria-label="Show">${VIEWS.map(f => `<button class="sv${S.filter === f.k ? ' on' : ''}" aria-pressed="${S.filter === f.k}" onclick="pickView('${f.k}')">${ICN[f.ic]}${f.label}</button>`).join('')}</div>`;
+  document.getElementById('baseNav').innerHTML = `<button class="nv${!S.base ? ' on' : ''}" onclick="setBase(null)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="3.5"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="3.5"/></svg>All bases</button>${!S.base ? subs : ''}` + BASES.map(b => `<button class="nv${S.base === b.id ? ' on' : ''}" onclick="setBase('${b.id}')" aria-label="${b.code} · ${esc(b.city || b.label)}"><span style="width:24px;height:24px;flex:none">${dialSvg(b, 30, false)}</span>${b.code}<span style="margin-left:auto;font-size:11px;color:var(--t3)">${esc(b.city || '')}</span></button>${S.base === b.id ? subs : ''}`).join('');
 
   const q = qn(), f = FILTERS.find(x => x.k === S.filter);
   const res = document.getElementById('results');
@@ -720,18 +718,13 @@ function historyHtml(trips) {
   </div>`;
 }
 
-function toggleDD(open) {
-  const m = document.getElementById('ddm'), b = document.getElementById('ddb'), o = open == null ? m.hidden : open;
-  m.hidden = !o; b.setAttribute('aria-expanded', o);
-}
-function pickView(k) { S.filter = k; toggleDD(false); schedule(); }
-document.addEventListener('click', e => { if (!e.target.closest('#dd')) toggleDD(false); });
+function pickView(k) { S.filter = k; schedule(); }
 function setFilter(k) { S.filter = S.filter === k && k !== 'all' ? 'all' : k; schedule(); }
 document.getElementById('scrim').addEventListener('click', closeCar);
 let _qt = null;
 document.getElementById('q').addEventListener('input', e => { clearTimeout(_qt); _qt = setTimeout(() => { S.q = e.target.value; schedule(); }, 120); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!document.getElementById('ddm').hidden) { toggleDD(false); return; } if (S.open) closeCar(); else if (S.q) { const i = document.getElementById('q'); i.value = ''; S.q = ''; schedule(); } }
+  if (e.key === 'Escape') { if (S.open) closeCar(); else if (S.q) { const i = document.getElementById('q'); i.value = ''; S.q = ''; schedule(); } }
   else if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('q').focus(); }
 });
 // a shared link to one car: …/crew-cars.html#yxl-yxlFocus
