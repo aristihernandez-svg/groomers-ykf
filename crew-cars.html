@@ -44,6 +44,14 @@ button{font:inherit;color:inherit}
 .search input{background:none;border:0;color:var(--t1);font:13.5px var(--ui);padding:9px 0;width:100%;outline:none;min-width:0}
 .search input::placeholder{color:var(--t3)}
 .sep{height:1px;background:var(--line);margin:16px 0 10px}
+.dd{position:relative}
+.ddb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;color:var(--t1)}
+.ddb:hover{border-color:#5A5B62}
+.ddb .cv{margin-left:auto;color:var(--t3);transition:transform .15s}
+.ddb[aria-expanded="true"] .cv{transform:rotate(180deg)}
+.ddb:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+.ddm{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#16171A;border:1px solid var(--line2);border-radius:12px;padding:4px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.ddm .nv{font-size:13.5px}
 .lbl{font-size:10.5px;letter-spacing:.12em;color:var(--t3);margin:0 0 6px 10px;text-transform:uppercase}
 .stage{padding:26px 30px 24px;min-width:0;display:flex;flex-direction:column}
 /* home: the four dials */
@@ -55,7 +63,7 @@ button{font:inherit;color:inherit}
 .hello{font-weight:200;font-size:30px;letter-spacing:-.01em;margin:0 0 4px}
 .hello2{color:var(--t2);font-size:14.5px;margin:0 0 22px;max-width:70ch}
 /* a chosen base */
-.strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+.strip{display:none}   /* the rail's base list switches bases now (Dec 16), so the strip of small dials isn't shown */
 .sd{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;background:radial-gradient(circle at 50% 35%,#1C1D21,#121316);border:1px solid var(--line);border-radius:14px;padding:5px 12px 5px 6px;font-size:12.5px;color:var(--t2)}
 .sd:hover{border-color:#5A5B62;color:var(--t1)}
 .sd.on{border-color:var(--t1);color:var(--t1)}
@@ -102,7 +110,8 @@ footer{margin-top:auto;padding-top:34px;color:var(--t3);font-size:12px;display:f
   .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
   .rail nav{display:flex;gap:4px;overflow-x:auto}
   .rail nav .nv{width:auto;white-space:nowrap}
-  .rail .sep,.rail .lbl,#baseNav{display:none}   /* on a phone the bases are the dials / the strip on the page itself */
+  .rail .sep,.rail .lbl,.strip{display:none}   /* on a phone the rail's base list (a scrolling row) switches bases */
+  #baseNav .nv span[style*="margin-left:auto"]{display:none}
   .stage{padding:20px 16px}
   .head h2{font-size:44px}
 }
@@ -123,18 +132,18 @@ footer{margin-top:auto;padding-top:34px;color:var(--t3);font-size:12px;display:f
 .x{all:unset;cursor:pointer;flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--t2);border:1px solid var(--line2);font-size:16px}
 .x:hover{color:var(--t1);border-color:#3A4A6C}
 .alerts{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:4px 24px 10px}
-.alerts .lbl{font:700 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-right:2px}
-.ach{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:rgba(248,113,113,.13);color:#FCA5A5;border:1px solid rgba(248,113,113,.3)}
-.ach.a{background:rgba(245,176,65,.12);color:#FCD38B;border-color:rgba(245,176,65,.3)}
-.okstrip{padding:4px 24px 10px;font-size:13px;color:var(--green);font-weight:600}
+.alerts .lbl{font:700 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--t1);margin-right:2px}
+.ach{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;border-radius:999px;padding:3px 10px;background:none;color:#F5F5F7;border:1px solid #5A5B62}
+.ach.a{border-style:dashed}
+.okstrip{padding:4px 24px 10px;font-size:13px;color:var(--t2);font-weight:500}
 .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:12px}
 .ptab{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:9px;font-weight:700;font-size:14.5px;color:var(--t2);transition:background .15s,color .15s}
 .ptab svg{flex:none;opacity:.85}
 .ptab:hover{color:var(--t1);background:rgba(255,255,255,.05)}
-.ptab.on{color:#fff;background:#3F7FD0;box-shadow:0 2px 12px rgba(63,127,208,.35)}
+.ptab.on{color:#0B0C0E;background:#F5F5F7}
 .ptab.on svg{opacity:1}
 .ptab b{font:700 12px var(--ui);font-variant-numeric:tabular-nums;border-radius:999px;padding:1px 8px;background:var(--line2);color:var(--t1)}   /* not the mono font: its dotted 0 read as an 8 */
-.ptab.on b{background:rgba(255,255,255,.24);color:#fff}
+.ptab.on b{background:rgba(0,0,0,.12);color:#0B0C0E}
 .ptab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* Overview widgets */
 .wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 24px 22px}
@@ -142,15 +151,15 @@ footer{margin-top:auto;padding-top:34px;color:var(--t3);font-size:12px;display:f
 .photo{border-radius:14px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;min-height:140px}
 .photo img{max-width:88%;max-height:130px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
 .w{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 15px;min-width:0;display:flex;flex-direction:column;gap:10px}
-.w.r{border-color:rgba(248,113,113,.45);box-shadow:inset 0 3px 0 rgba(248,113,113,.55)}
-.w.a{border-color:rgba(245,176,65,.4);box-shadow:inset 0 3px 0 rgba(245,176,65,.5)}
-.w.o{background:rgba(245,176,65,.07);border-color:rgba(245,176,65,.35)}
-.w.h{background:rgba(74,222,128,.05);border-color:rgba(74,222,128,.25)}
+.w.r{border-color:rgba(245,245,247,.45);box-shadow:inset 0 3px 0 rgba(245,245,247,.55)}
+.w.a{border-color:rgba(245,245,247,.4);box-shadow:inset 0 3px 0 rgba(245,245,247,.5)}
+.w.o{background:rgba(245,245,247,.07);border-color:rgba(245,245,247,.35)}
+.w.h{background:rgba(245,245,247,.05);border-color:rgba(245,245,247,.25)}
 .wt{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wt b{font:700 11.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--t3);display:flex;gap:7px;align-items:center}
 .wt b i{font-style:normal;font-size:14px;letter-spacing:0}
 .badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
-.b-ok{background:rgba(74,222,128,.14);color:var(--green)} .b-r{background:rgba(248,113,113,.16);color:#FCA5A5} .b-a{background:rgba(245,176,65,.15);color:#FCD38B} .b-n{background:var(--line);color:var(--t2)}
+.b-ok{background:rgba(245,245,247,.14);color:var(--t2)} .b-r{background:rgba(245,245,247,.16);color:#F5F5F7} .b-a{background:rgba(245,245,247,.15);color:#F5F5F7} .b-n{background:var(--line);color:var(--t2)}
 .wbig{font:700 24px/1.15 var(--disp);overflow-wrap:anywhere}
 .wnum{font:700 22px/1 var(--mono)}
 .wsub{font-size:12.5px;color:var(--t2)}
@@ -160,7 +169,7 @@ footer{margin-top:auto;padding-top:34px;color:var(--t3);font-size:12px;display:f
 .rw .k{color:var(--t2)}
 .rw .v{font-weight:700;text-align:right}
 .rw-sub{font-size:12px;margin:-5px 0 0 18px;color:var(--t3)}
-.rw-sub.r{color:#FCA5A5}
+.rw-sub.r{color:#F5F5F7}
 .dot{width:8px;height:8px;border-radius:50%}
 .bar{height:8px;border-radius:5px;background:var(--line2);overflow:hidden}
 .bar span{display:block;height:100%;border-radius:5px}
@@ -171,7 +180,7 @@ footer{margin-top:auto;padding-top:34px;color:var(--t3);font-size:12px;display:f
 .hbar{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:1;background:var(--panel);margin:-14px 0 0;padding:14px 0 6px}
 .hlist .hint{grid-column:1/-1}
 .stub{display:grid;grid-template-columns:auto 1px 1fr;background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.stub.out{border-color:rgba(245,176,65,.42)} .stub.dmg{border-color:rgba(248,113,113,.45)}
+.stub.out{border-color:rgba(245,245,247,.42)} .stub.dmg{border-color:rgba(245,245,247,.45)}
 .sdate{width:78px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .sdate .w1{font:600 10.5px var(--ui);color:var(--t3);letter-spacing:.06em;text-transform:uppercase}
 .sdate .d{font:800 30px/1 var(--mono)}
@@ -187,7 +196,7 @@ footer{margin-top:auto;padding-top:34px;color:var(--t3);font-size:12px;display:f
 .lbl2{font:700 10px var(--mono);letter-spacing:.12em;color:var(--t3)}
 .inout{display:flex;gap:9px;align-items:center;font-size:12.5px;flex-wrap:wrap}
 .inout b{font-family:var(--mono)}
-.sdmg{grid-column:1/-1;font-size:12.5px;color:#FCA5A5}
+.sdmg{grid-column:1/-1;font-size:12.5px;color:#F5F5F7}
 .dfilter{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--t1);font:13px var(--ui);padding:7px 10px;width:200px;outline:none}
 .dfilter:focus{border-color:var(--acc)}
 /* search results table on the main page */
@@ -228,14 +237,15 @@ table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
 <div class="shell">
 <aside class="rail" aria-label="Views, search and bases">
   <div class="rt"><img src="cars/groomies-emblem.svg" alt=""><div><h1>Crew Cars</h1><div class="when"><span id="clock"></span><i class="live" id="live"></i><span id="liveTxt">Connecting…</span></div></div></div>
-  <nav id="views" aria-label="Show"></nav>
+  <div class="lbl">Bases</div>
+  <nav id="baseNav" aria-label="Bases"></nav>
+  <div class="sep"></div>
+  <div class="lbl">Show</div>
+  <div class="dd" id="dd"><button class="ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDD()"></button><div class="ddm" id="ddm" role="listbox" hidden></div></div>
   <label class="search" title="Search a person's name, a car or a plate">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search a name or car" autocomplete="off" spellcheck="false" aria-label="Search a name or car in the last 60 days">
   </label>
-  <div class="sep"></div>
-  <div class="lbl">Bases</div>
-  <nav id="baseNav" aria-label="Bases"></nav>
 </aside>
 <main class="stage">
   <section class="results" id="results" hidden></section>
@@ -352,7 +362,7 @@ function span(ms) { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) r
   if (h < 48) return h + ' h' + (r ? ' ' + r + ' min' : ''); return Math.floor(h / 24) + ' days ' + (h % 24) + ' h'; }
 const since = iso => span(Date.now() - Date.parse(iso));
 const ago = iso => { if (!iso) return ''; const ms = Date.now() - Date.parse(iso); return ms < 90e3 ? 'just now' : span(ms) + ' ago'; };
-const fuelCol = p => p == null ? '#68748E' : p <= .15 ? '#EF4444' : p <= .25 ? '#F59E0B' : '#22C55E';
+const fuelCol = p => p == null ? '#6B6B73' : '#F5F5F7';   // black-and-white board: the gauge is white; low fuel is said in words
 const CAR_BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><path d="M8 42c0-6 3-9 9-10l14-12c3-2 6-3 10-3h30c4 0 7 1 10 4l11 11c9 1 18 3 20 7v7c0 2-2 4-4 4H12c-2 0-4-2-4-4z" fill="#3A3B41"/><circle cx="32" cy="48" r="8" fill="#141518" stroke="#5A5B62" stroke-width="3"/><circle cx="90" cy="48" r="8" fill="#141518" stroke="#5A5B62" stroke-width="3"/></svg>');
 
 // ── loading ──
@@ -415,13 +425,13 @@ function view(b, car) {
   const dmg = d.damage && d.damage.open ? d.damage : null;
   const today = isoDay(new Date()), soon = isoDay(new Date(Date.now() + 30 * 864e5));
   const papers = [['Registration', d.regExpiry], ['Insurance', d.insuranceExpiry]].map(([l, v]) =>
-    !v ? null : v < today ? ['r', '📄', l + ' expired ' + dateOnly(v)] : v <= soon ? ['a', '📄', l + ' ends ' + dateOnly(v)] : null).filter(Boolean);
+    !v ? null : v < today ? ['r', ICN.doc, l + ' expired ' + dateOnly(v)] : v <= soon ? ['a', ICN.doc, l + ' ends ' + dateOnly(v)] : null).filter(Boolean);
   const issues = [];
-  if (dmg) issues.push(['r', '🚨', 'Damage: ' + (dmg.text || 'reported')]);
-  if (mil) engineFaults(bo).forEach(f => issues.push(['r', '⚠️', 'Check engine · ' + f, 'Check engine' + (/^[PBCU][0-9A-F]{4} ·/.test(f) ? ' ' + f.slice(0, 5) : '')]));
-  if (batt) issues.push(['r', '🔋', 'Battery ' + bo.battery]);
-  if (fuelPct != null && fuelPct <= .25) issues.push(['r', '⛽', 'Low fuel · ' + fuelTxt]);
-  if (svc != null && svc <= 500) issues.push(['a', '🛢️', 'Oil change due in ' + svc.toLocaleString('en-CA') + ' km']);
+  if (dmg) issues.push(['r', ICN.dmg, 'Damage: ' + (dmg.text || 'reported')]);
+  if (mil) engineFaults(bo).forEach(f => issues.push(['r', ICN.wrench, 'Check engine · ' + f, 'Check engine' + (/^[PBCU][0-9A-F]{4} ·/.test(f) ? ' ' + f.slice(0, 5) : '')]));
+  if (batt) issues.push(['r', ICN.batt, 'Battery ' + bo.battery]);
+  if (fuelPct != null && fuelPct <= .25) issues.push(['r', ICN.fuel, 'Low fuel · ' + fuelTxt]);
+  if (svc != null && svc <= 500) issues.push(['a', ICN.wrench, 'Oil change due in ' + svc.toLocaleString('en-CA') + ' km']);
   issues.push(...papers);
   const trip = d.trip || {}, out = !!trip.out;
   return {b, car, d, bo, bOk, km, kmGps, svc, fuelPct, fuelTxt, mil, batt, dmg, issues, out, trip,
@@ -439,7 +449,7 @@ function tripsFor(b, key) {
 const allViews = () => BASES.flatMap(b => b.cfg ? carsOf(b).map(c => view(b, c)) : []);
 const FILTERS = [
   {k: 'all',  label: 'All cars',     dot: '#5B9BE6', test: () => true},
-  {k: 'out',  label: 'Out now',      dot: '#F5B041', test: v => v.out},
+  {k: 'out',  label: 'Cars out',     dot: '#F5F5F7', test: v => v.out},
   {k: 'attn', label: 'Need a look',  dot: '#F87171', test: v => v.issues.length > 0},
   {k: 'fuel', label: 'Low fuel',     dot: '#F59E0B', test: v => v.fuelPct != null && v.fuelPct <= .25},
 ];
@@ -468,7 +478,7 @@ const ICN = {
   batt: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M7 10v4"/></svg>',
   dmg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></svg>',
 };
-const VIEWS = [{k: 'all', label: 'All cars', ic: 'car'}, {k: 'out', label: 'Out now', ic: 'key'}, {k: 'attn', label: 'Needs a look', ic: 'wrench'}, {k: 'fuel', label: 'Low fuel', ic: 'fuel'}];
+const VIEWS = [{k: 'all', label: 'All cars', ic: 'car'}, {k: 'out', label: 'Cars out', ic: 'key'}, {k: 'attn', label: 'Needs a look', ic: 'wrench'}, {k: 'fuel', label: 'Low fuel', ic: 'fuel'}];
 const ready = v => !v.out && !v.issues.length;
 const readyShare = b => { const vs = carsOf(b).map(c => view(b, c)); return vs.length ? vs.filter(ready).length / vs.length : 0; };
 // the watch face: 60 ticks, lit in white up to the share of ready cars; only the base name inside
@@ -520,8 +530,10 @@ function render() {
   document.getElementById('liveTxt').textContent = loaded < BASES.length && !BASES.some(b => b.err) ? 'Connecting…'
     : BASES.some(b => b.err) ? 'A base is not loading' : S.bouncieErr ? 'Live · no GPS' : 'Live';
   document.getElementById('gpsNote').textContent = S.bouncieErr ? 'GPS readings could not be loaded; fuel shown is the last one logged by hand.' : 'Fuel, battery and engine from each car\'s GPS tracker, every 2 minutes.';
-  document.getElementById('views').innerHTML = VIEWS.map(f => `<button class="nv${S.filter === f.k ? ' on' : ''}" aria-pressed="${S.filter === f.k}" onclick="setFilter('${f.k}')">${ICN[f.ic]}${f.label}</button>`).join('');
-  document.getElementById('baseNav').innerHTML = BASES.map(b => `<button class="nv${S.base === b.id ? ' on' : ''}" onclick="setBase('${b.id}')" aria-label="${b.code} · ${esc(b.label)}"><span style="width:24px;height:24px;flex:none">${dialSvg(b, 30, false)}</span>${b.code}</button>`).join('');
+  const cur = VIEWS.find(x => x.k === S.filter) || VIEWS[0];
+  document.getElementById('ddb').innerHTML = `${ICN[cur.ic]}${cur.label}<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  document.getElementById('ddm').innerHTML = VIEWS.map(f => `<button class="nv${S.filter === f.k ? ' on' : ''}" role="option" aria-selected="${S.filter === f.k}" onclick="pickView('${f.k}')">${ICN[f.ic]}${f.label}</button>`).join('');
+  document.getElementById('baseNav').innerHTML = `<button class="nv${!S.base ? ' on' : ''}" onclick="setBase(null)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="3.5"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="3.5"/></svg>All bases</button>` + BASES.map(b => `<button class="nv${S.base === b.id ? ' on' : ''}" onclick="setBase('${b.id}')" aria-label="${b.code} · ${esc(b.city || b.label)}"><span style="width:24px;height:24px;flex:none">${dialSvg(b, 30, false)}</span>${b.code}<span style="margin-left:auto;font-size:11px;color:var(--t3)">${esc(b.city || '')}</span></button>`).join('');
 
   const q = qn(), f = FILTERS.find(x => x.k === S.filter);
   const res = document.getElementById('results');
@@ -585,7 +597,7 @@ function closeCar() {
   try { history.replaceState(null, '', location.pathname + location.search + (S.base ? '#' + S.base : '')); } catch (e) {}
 }
 function setPTab(t) { S.ptab = t; S.dq = ''; renderPanel(true); }
-const AV_COLS = ['#F5B041', '#7FB3F5', '#7EE0A8', '#D9A6F5', '#F59E9E', '#6FD3D6', '#E9C46A', '#A3B8F5'];
+const AV_COLS = ['#F5F5F7', '#D4D4D8', '#B4B4BB', '#E4E4E7', '#C9CBD1', '#A1A1A8', '#DADADF', '#BDBDC4'];
 function avColor(n) { let h = 0; for (const ch of String(n || '').toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AV_COLS[h % AV_COLS.length]; }
 const avatar = n => n ? `<span class="av" style="background:${avColor(n)}">${esc(String(n).trim()[0] || '?').toUpperCase()}</span>` : `<span class="av" style="background:var(--line2);color:var(--t2)">?</span>`;
 function durShort(ms) {   // spelled out so it never reads like a count: 50 min · 9 h 15 min · 8 days · 9 days 2 h
@@ -623,19 +635,19 @@ function overviewHtml(v, trips) {
   // 🔑 Key
   if (v.out) {
     const prev = trips.find(t => t.outAt !== tr.outAt && t.backAt);
-    W.push(`<div class="w o"><div class="wt"><b><i>🔑</i>Key</b><span class="badge b-a">Out</span></div>
+    W.push(`<div class="w o"><div class="wt"><b><i>${ICN.key}</i>Key</b><span class="badge b-a">Out</span></div>
       <div><div class="wbig">${esc(tr.by || 'Someone')}</div><div class="wsub">since ${esc(when(tr.outAt))}</div></div>
-      <div class="wnum" style="color:var(--amber)">${durShort(now - Date.parse(tr.outAt))}</div>
+      <div class="wnum" style="color:var(--t1)">${durShort(now - Date.parse(tr.outAt))}</div>
       ${prev ? `<div class="wsub dim">Before that: ${esc(prev.by || prev.returnedBy || '—')}, ${esc(dayLbl(prev.outAt))}</div>` : ''}</div>`);
   } else {
-    W.push(`<div class="w h"><div class="wt"><b><i>🔑</i>Key</b><span class="badge b-ok">At base</span></div>
+    W.push(`<div class="w h"><div class="wt"><b><i>${ICN.key}</i>Key</b><span class="badge b-ok">At base</span></div>
       <div class="wbig">At base</div>
       <div class="wsub">${tr.backAt ? 'Returned by ' + esc(tr.returnedBy || '—') + ' · ' + esc(when(tr.backAt)) : lu && lu.at ? 'Last used by ' + esc(lu.name) + ' · ' + esc(when(lu.at)) : 'No trips recorded yet'}</div></div>`);
   }
   // ⛽ Fuel
   { const pct = v.fuelPct, low = pct != null && pct <= .25, col = fuelCol(pct), a = Math.PI * (1 - (pct || 0));
     const src = v.bOk && bo.fuelLevel != null ? 'from GPS · ' + ago(bo.updatedAt) : d.fuel ? 'logged by hand' : 'no reading';
-    W.push(`<div class="w${low ? ' r' : ''}"><div class="wt"><b><i>⛽</i>Fuel</b>${low ? '<span class="badge b-r">Low</span>' : ''}</div>
+    W.push(`<div class="w${low ? ' r' : ''}"><div class="wt"><b><i>${ICN.fuel}</i>Fuel</b>${low ? '<span class="badge b-r">Low</span>' : ''}</div>
       <div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 0 100 56" width="100" height="56" aria-hidden="true"><path d="M8 52a42 42 0 0 1 84 0" fill="none" stroke="#27344F" stroke-width="9" stroke-linecap="round"/>${pct != null ? `<path d="M8 52a42 42 0 0 1 84 0" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(132 * pct).toFixed(1)} 200"/><line x1="50" y1="52" x2="${(50 + 34 * Math.cos(a)).toFixed(1)}" y2="${(52 - 34 * Math.sin(a)).toFixed(1)}" stroke="#EEF2FB" stroke-width="2.5" stroke-linecap="round"/>` : ''}<circle cx="50" cy="52" r="4" fill="#EEF2FB"/></svg>
       <div style="min-width:0"><div class="wnum" style="color:${pct != null ? col : 'var(--t3)'}">${esc(v.fuelTxt)}</div><div class="wsub dim">${esc(src)}</div></div></div></div>`); }
   // 🩺 Health
@@ -646,21 +658,21 @@ function overviewHtml(v, trips) {
       v.bOk ? [ 'GPS tracker', gpsOld ? 'Silent' : 'Live', gpsOld ? 'a' : 'ok', ['last report ' + ago(bo.updatedAt)]] : ['GPS tracker', 'Not linked', 'n'],
     ];
     const lvl = rows.some(r => r[2] === 'r') ? 'r' : rows.some(r => r[2] === 'a') ? 'a' : '';
-    const dotc = s => s === 'r' ? 'var(--red)' : s === 'a' ? 'var(--amber)' : s === 'ok' ? 'var(--green)' : 'var(--t3)';
-    W.push(`<div class="w${lvl ? ' ' + lvl : ''}"><div class="wt"><b><i>🩺</i>Health</b>${lvl === 'r' ? '<span class="badge b-r">Needs a look</span>' : lvl === 'a' ? '<span class="badge b-a">Check</span>' : v.bOk ? '<span class="badge b-ok">All good</span>' : '<span class="badge b-n">No GPS</span>'}</div>
-      <div class="rows">${rows.map(r => `<div class="rw"><span class="dot" style="background:${dotc(r[2])}"></span><span class="k">${r[0]}</span><span class="v" style="color:${r[2] === 'r' ? '#FCA5A5' : r[2] === 'n' ? 'var(--t3)' : 'var(--t1)'}">${esc(r[1])}</span></div>${(r[3] || []).map(s => `<div class="rw-sub${r[2] === 'r' ? ' r' : ''}">${esc(s)}</div>`).join('')}`).join('')}</div></div>`); }
+    const dotc = s => s === 'r' ? 'var(--t1)' : s === 'a' ? 'var(--t1)' : s === 'ok' ? 'var(--t2)' : 'var(--t3)';
+    W.push(`<div class="w${lvl ? ' ' + lvl : ''}"><div class="wt"><b><i>${ICN.wrench}</i>Health</b>${lvl === 'r' ? '<span class="badge b-r">Needs a look</span>' : lvl === 'a' ? '<span class="badge b-a">Check</span>' : v.bOk ? '<span class="badge b-ok">All good</span>' : '<span class="badge b-n">No GPS</span>'}</div>
+      <div class="rows">${rows.map(r => `<div class="rw"><span class="dot" style="background:${dotc(r[2])}"></span><span class="k">${r[0]}</span><span class="v" style="color:${r[2] === 'r' ? '#F5F5F7' : r[2] === 'n' ? 'var(--t3)' : 'var(--t1)'}">${esc(r[1])}</span></div>${(r[3] || []).map(s => `<div class="rw-sub${r[2] === 'r' ? ' r' : ''}">${esc(s)}</div>`).join('')}`).join('')}</div></div>`); }
   // 🛢️ Service (a base with no app: just the km from the tracker, as one wide widget)
-  if (v.b.noApp) W.push(`<div class="w" style="grid-column:span 2"><div class="wt"><b><i>🧭</i>Km</b>${v.km ? '<span class="badge b-n">from GPS</span>' : ''}</div>
+  if (v.b.noApp) W.push(`<div class="w" style="grid-column:span 2"><div class="wt"><b><i>${ICN.car}</i>Km</b>${v.km ? '<span class="badge b-n">from GPS</span>' : ''}</div>
       <div class="wnum">${v.km ? v.km.toLocaleString('en-CA') : '—'} <span class="wsub">km</span></div>
       <div class="wsub dim">Oil change and papers aren't tracked for ${v.b.code} yet (no Groomies ${v.b.code} app).</div></div>`);
   else { const kmTxt = v.km ? v.km.toLocaleString('en-CA') : '—';
     if (v.svc != null) {
-      const due = v.svc <= 500, col = due ? '#EF4444' : v.svc <= 2000 ? '#F59E0B' : '#3B82F6', pct = Math.min(100, Math.max(4, (10000 - v.svc) / 10000 * 100));
-      W.push(`<div class="w${due ? ' a' : ''}"><div class="wt"><b><i>🛢️</i>Service</b><span class="badge ${due ? 'b-a' : 'b-ok'}">${v.svc.toLocaleString('en-CA')} km to go</span></div>
+      const due = v.svc <= 500, col = due ? '#F5F5F7' : v.svc <= 2000 ? '#F5F5F7' : '#F5F5F7', pct = Math.min(100, Math.max(4, (10000 - v.svc) / 10000 * 100));
+      W.push(`<div class="w${due ? ' a' : ''}"><div class="wt"><b><i>${ICN.wrench}</i>Service</b><span class="badge ${due ? 'b-a' : 'b-ok'}">${v.svc.toLocaleString('en-CA')} km to go</span></div>
         <div class="wnum">${kmTxt} <span class="wsub">km${v.kmGps ? ' (GPS)' : ''}</span></div><div class="bar"><span style="width:${pct.toFixed(0)}%;background:${col}"></span></div>
         <div class="wsub">Next oil change at ${parseInt(d.nextServiceKm).toLocaleString('en-CA')} km</div></div>`);
     } else {
-      W.push(`<div class="w"><div class="wt"><b><i>🛢️</i>Service</b><span class="badge b-n">Not set</span></div>
+      W.push(`<div class="w"><div class="wt"><b><i>${ICN.wrench}</i>Service</b><span class="badge b-n">Not set</span></div>
         <div class="wnum">${kmTxt} <span class="wsub">${v.km ? 'km' + (v.kmGps ? ' (GPS)' : '') : 'km not set'}</span></div>
         <div class="wsub dim">Enter the next oil-change km in the app to see how far it is.</div></div>`);
     } }
@@ -669,14 +681,14 @@ function overviewHtml(v, trips) {
       const n = daysTo(iso); return [l, dateOnly(iso), n < 0 ? 'r' : n <= 30 ? 'a' : 'ok', n < 0 ? 'expired ' + (-n) + ' day' + (n === -1 ? '' : 's') + ' ago' : n === 0 ? 'ends today' : 'in ' + n + ' day' + (n === 1 ? '' : 's')]; };
     const rows = [row('Registration', d.regExpiry), row('Insurance', d.insuranceExpiry)];
     const lvl = rows.some(r => r[2] === 'r') ? 'r' : rows.some(r => r[2] === 'a') ? 'a' : '';
-    W.push(`<div class="w${lvl ? ' ' + lvl : ''}"><div class="wt"><b><i>📄</i>Papers</b>${lvl === 'r' ? '<span class="badge b-r">Expired</span>' : lvl === 'a' ? '<span class="badge b-a">Ending soon</span>' : ''}</div>
-      <div class="rows">${rows.map(r => `<div class="rw"><span class="dot" style="background:${r[2] === 'r' ? 'var(--red)' : r[2] === 'a' ? 'var(--amber)' : r[2] === 'ok' ? 'var(--green)' : 'var(--t3)'}"></span><span class="k">${r[0]}</span><span class="v" style="color:${r[2] === 'n' ? 'var(--t3)' : r[2] === 'r' ? '#FCA5A5' : 'var(--t1)'}">${esc(r[1])}</span></div>${r[3] ? `<div class="rw-sub${r[2] === 'r' ? ' r' : ''}">${r[3]}</div>` : ''}`).join('')}</div></div>`); }
+    W.push(`<div class="w${lvl ? ' ' + lvl : ''}"><div class="wt"><b><i>${ICN.doc}</i>Papers</b>${lvl === 'r' ? '<span class="badge b-r">Expired</span>' : lvl === 'a' ? '<span class="badge b-a">Ending soon</span>' : ''}</div>
+      <div class="rows">${rows.map(r => `<div class="rw"><span class="dot" style="background:${r[2] === 'r' ? 'var(--t1)' : r[2] === 'a' ? 'var(--t1)' : r[2] === 'ok' ? 'var(--t2)' : 'var(--t3)'}"></span><span class="k">${r[0]}</span><span class="v" style="color:${r[2] === 'n' ? 'var(--t3)' : r[2] === 'r' ? '#F5F5F7' : 'var(--t1)'}">${esc(r[1])}</span></div>${r[3] ? `<div class="rw-sub${r[2] === 'r' ? ' r' : ''}">${r[3]}</div>` : ''}`).join('')}</div></div>`); }
   // 🚨 Damage & notes (full width)
   W.push(v.dmg
-    ? `<div class="w r wfull"><div class="wt"><b><i>🚨</i>Damage &amp; notes</b><span class="badge b-r">Open report</span></div>
+    ? `<div class="w r wfull"><div class="wt"><b><i>${ICN.dmg}</i>Damage &amp; notes</b><span class="badge b-r">Open report</span></div>
         <div class="note"><b>${esc(v.dmg.by || 'Someone')}</b>${v.dmg.at ? ' · ' + esc(when(v.dmg.at)) : ''}\n${esc(v.dmg.text || '')}</div>
         ${d.crewNote ? `<div class="wsub"><span style="color:var(--t3)">Crew note:</span> ${esc(d.crewNote)}</div>` : ''}</div>`
-    : `<div class="w wfull"><div class="wt"><b><i>🚨</i>Damage &amp; notes</b><span class="badge b-ok">None open</span></div>
+    : `<div class="w wfull"><div class="wt"><b><i>${ICN.dmg}</i>Damage &amp; notes</b><span class="badge b-ok">None open</span></div>
         <div class="wsub">No open damage report.</div>${d.crewNote ? `<div class="note">${esc(d.crewNote)}</div>` : '<div class="wsub dim">No crew note.</div>'}</div>`);
   return `<div class="wgrid">${W.join('')}</div>`;
 }
@@ -688,17 +700,17 @@ function historyHtml(trips) {
   const stub = t => {
     const ref = new Date(t.noTake ? t.backAt : t.outAt), out = !t.backAt;
     const ms = (t.backAt ? Date.parse(t.backAt) : Date.now()) - Date.parse(t.outAt);
-    const backTxt = !t.backAt ? '<span style="color:var(--amber)">—</span>' : (isoDay(new Date(t.backAt)) !== isoDay(ref) ? esc(new Date(t.backAt).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + ' · ' : '') + esc(tm(t.backAt));
+    const backTxt = !t.backAt ? '<span style="color:var(--t1)">—</span>' : (isoDay(new Date(t.backAt)) !== isoDay(ref) ? esc(new Date(t.backAt).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) + ' · ' : '') + esc(tm(t.backAt));
     const sub = t.noTake ? 'brought back by ' + esc(t.returnedBy || '—') + ' · no sign-out recorded'
-      : out ? '<span style="color:var(--amber);font-weight:600">has the car now</span>'
+      : out ? '<span style="color:var(--t1);font-weight:600">has the car now</span>'
       : t.returnedBy && t.returnedBy !== t.by ? 'returned by ' + esc(t.returnedBy) : '';
     return `<div class="stub${out ? ' out' : t.damage ? ' dmg' : ''}">
       <div class="sdate"><span class="w1">${ref.toLocaleDateString('en-US', {weekday: 'short'})}</span><span class="d">${ref.getDate()}</span><span class="m">${ref.toLocaleDateString('en-US', {month: 'short'}).toUpperCase()}</span></div><div class="perf"></div>
       <div class="sbody">
         <div class="who">${avatar(t.noTake ? '' : t.by)}<div style="min-width:0"><div class="n">${t.noTake ? '<span style="color:var(--t3)">Not recorded</span>' : esc(t.by || '—')}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div></div>
-        ${t.noTake ? '' : `<div class="used"><div class="v" style="color:${out ? 'var(--amber)' : 'var(--t1)'}">${durShort(ms)}</div><div class="lbl2" style="margin-top:4px">${out ? 'OUT SO FAR' : 'USED'}</div></div>`}
+        ${t.noTake ? '' : `<div class="used"><div class="v" style="color:${out ? 'var(--t1)' : 'var(--t1)'}">${durShort(ms)}</div><div class="lbl2" style="margin-top:4px">${out ? 'OUT SO FAR' : 'USED'}</div></div>`}
         <div class="inout"><span class="lbl2">OUT</span><b>${t.noTake ? '—' : esc(tm(t.outAt))}</b><span style="color:var(--t3)">→</span><span class="lbl2">IN</span><b>${backTxt}</b></div>
-        ${t.damage ? `<div class="sdmg">🚨 ${esc(t.damage)}</div>` : ''}
+        ${t.damage ? `<div class="sdmg" style="display:flex;gap:6px;align-items:center">${ICN.dmg}${esc(t.damage)}</div>` : ''}
       </div></div>`;
   };
   return `<div class="hlist">
@@ -708,12 +720,18 @@ function historyHtml(trips) {
   </div>`;
 }
 
+function toggleDD(open) {
+  const m = document.getElementById('ddm'), b = document.getElementById('ddb'), o = open == null ? m.hidden : open;
+  m.hidden = !o; b.setAttribute('aria-expanded', o);
+}
+function pickView(k) { S.filter = k; toggleDD(false); schedule(); }
+document.addEventListener('click', e => { if (!e.target.closest('#dd')) toggleDD(false); });
 function setFilter(k) { S.filter = S.filter === k && k !== 'all' ? 'all' : k; schedule(); }
 document.getElementById('scrim').addEventListener('click', closeCar);
 let _qt = null;
 document.getElementById('q').addEventListener('input', e => { clearTimeout(_qt); _qt = setTimeout(() => { S.q = e.target.value; schedule(); }, 120); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (S.open) closeCar(); else if (S.q) { const i = document.getElementById('q'); i.value = ''; S.q = ''; schedule(); } }
+  if (e.key === 'Escape') { if (!document.getElementById('ddm').hidden) { toggleDD(false); return; } if (S.open) closeCar(); else if (S.q) { const i = document.getElementById('q'); i.value = ''; S.q = ''; schedule(); } }
   else if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('q').focus(); }
 });
 // a shared link to one car: …/crew-cars.html#yxl-yxlFocus
