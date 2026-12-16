@@ -104,7 +104,8 @@ const db = firebase.firestore();
 // for the Mazda 3 and the Sonic by tracker number). Photos: put them in cars/ and set img below.
 const YQT_BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><path d="M8 42c0-6 3-9 9-10l14-12c3-2 6-3 10-3h30c4 0 7 1 10 4l11 11c9 1 18 3 20 7v7c0 2-2 4-4 4H12c-2 0-4-2-4-4z" fill="#8A9AB2"/><circle cx="32" cy="48" r="8" fill="#2A3A52"/><circle cx="92" cy="48" r="8" fill="#2A3A52"/></svg>');
 const CREW_CARS = [
-  {key:'yqtSpark',    name:'Chevrolet Spark', color:'#8A8A8A',color2:'#C0C0C0',label:'Hatchback', img:YQT_BLANK},
+  // Chevrolet Spark (yqtSpark) removed Dec 16 2026, thought totalled; put this line back to bring it back:
+  // {key:'yqtSpark', name:'Chevrolet Spark', color:'#8A8A8A',color2:'#C0C0C0',label:'Hatchback', img:YQT_BLANK},
   {key:'yqtWhiteVan', name:'White Van',       color:'#D9DDE2',color2:'#F0F2F5',label:'Minivan',   img:'cars/yqt-whitevan-v3.png'},
   {key:'yqtBlueVan',  name:'Blue Van',        color:'#2F3F8A',color2:'#4A5CB0',label:'Minivan',   img:'cars/yqt-bluevan-v3.png'},
   {key:'yqtMazda3',   name:'Mazda 3',         color:'#55595E',color2:'#7A7F85',label:'Sedan',     img:'cars/yqt-mazda3.png'},
