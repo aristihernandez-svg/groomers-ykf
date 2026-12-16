@@ -353,7 +353,7 @@ function span(ms) { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) r
 const since = iso => span(Date.now() - Date.parse(iso));
 const ago = iso => { if (!iso) return ''; const ms = Date.now() - Date.parse(iso); return ms < 90e3 ? 'just now' : span(ms) + ' ago'; };
 const fuelCol = p => p == null ? '#68748E' : p <= .15 ? '#EF4444' : p <= .25 ? '#F59E0B' : '#22C55E';
-const CAR_BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><path d="M8 42c0-6 3-9 9-10l14-12c3-2 6-3 10-3h30c4 0 7 1 10 4l11 11c9 1 18 3 20 7v7c0 2-2 4-4 4H12c-2 0-4-2-4-4z" fill="#2A3650"/><circle cx="32" cy="48" r="8" fill="#0F1626" stroke="#3A4A6C" stroke-width="3"/><circle cx="90" cy="48" r="8" fill="#0F1626" stroke="#3A4A6C" stroke-width="3"/></svg>');
+const CAR_BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><path d="M8 42c0-6 3-9 9-10l14-12c3-2 6-3 10-3h30c4 0 7 1 10 4l11 11c9 1 18 3 20 7v7c0 2-2 4-4 4H12c-2 0-4-2-4-4z" fill="#3A3B41"/><circle cx="32" cy="48" r="8" fill="#141518" stroke="#5A5B62" stroke-width="3"/><circle cx="90" cy="48" r="8" fill="#141518" stroke="#5A5B62" stroke-width="3"/></svg>');
 
 // ── loading ──
 async function loadBase(b) {
