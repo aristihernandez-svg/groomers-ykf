@@ -126,7 +126,7 @@ footer{width:100%;max-width:1840px;margin:0 auto;padding:4px 28px 28px;color:var
 .ptab:hover{color:var(--t1);background:rgba(255,255,255,.05)}
 .ptab.on{color:#fff;background:#3F7FD0;box-shadow:0 2px 12px rgba(63,127,208,.35)}
 .ptab.on svg{opacity:1}
-.ptab b{font:700 11.5px var(--mono);border-radius:999px;padding:1px 8px;background:var(--line2);color:var(--t1)}
+.ptab b{font:700 12px var(--ui);font-variant-numeric:tabular-nums;border-radius:999px;padding:1px 8px;background:var(--line2);color:var(--t1)}   /* not the mono font: its dotted 0 read as an 8 */
 .ptab.on b{background:rgba(255,255,255,.24);color:#fff}
 .ptab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* Overview widgets */
@@ -269,11 +269,23 @@ table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
 const ROOT = 'https://aristihernandez-svg.github.io/';
 const WORKER = 'https://bouncie-proxy.skycare.workers.dev';
 const DAYS = 60;
+// YQT (Thunder Bay, Dec 2026) has no Groomies app: its cars are listed below, its chips open crew-access-yqt.html, which
+// saves to YKF's database in YQT's own record (crewCarData/yqt), and its live GPS comes from the same Bouncie worker.
+// The Mazda 3 and the Sonic aren't in the worker's own list, so they are asked for by tracker number (?add=key:imei).
+// Photos / plates: put the picture in cars/ and fill in img / plate here and in crew-access-yqt.html.
+const YQT_CARS = [
+  {key: 'yqtSpark',    name: 'Chevrolet Spark', label: 'Hatchback', color: '#8A8A8A', plate: '', img: null},
+  {key: 'yqtWhiteVan', name: 'White Van',       label: 'Minivan',   color: '#D9DDE2', plate: '', img: null},
+  {key: 'yqtBlueVan',  name: 'Blue Van',        label: 'Minivan',   color: '#2F5FA8', plate: '', img: null},
+  {key: 'yqtMazda3',   name: 'Mazda 3',         label: 'Sedan',     color: '#8A8A8A', plate: '', img: null, imei: '864486067872552'},
+  {key: 'yqtSonic',    name: 'Chevrolet Sonic', label: 'Hatchback', color: '#8A8A8A', plate: '', img: null, imei: '864486065704740'},
+];
 const BASES = [
   {id: 'ykf', code: 'YKF', repo: 'groomers-ykf'},
   {id: 'yav', code: 'YAV', repo: 'groomers-yav'},
   {id: 'yxl', code: 'YXL', repo: 'groomers-yxl'},
-].map(b => Object.assign(b, {url: ROOT + b.repo + '/', db: null, builtIn: [], custom: [], imgs: {}, data: {}, trips: {}, err: '', ready: false}));
+  {id: 'yqt', code: 'YQT', repo: 'groomers-ykf', noApp: true, record: 'yqt', label: 'Chip check-in · GPS · no app yet'},
+].map(b => Object.assign({record: 'all', label: 'Groomies ' + b.code}, b, {url: ROOT + b.repo + '/', db: null, builtIn: [], custom: [], imgs: {}, data: {}, trips: {}, err: '', ready: false}));
 const S = {bouncie: {}, bouncieAt: null, bouncieErr: false, filter: 'all', q: '', open: null, dq: '', closed: new Set()};
 // every visit starts with all bases folded; tap a base to open it
 BASES.forEach(b => S.closed.add(b.id));
@@ -354,11 +366,11 @@ async function loadBase(b) {
     const txt = await (await fetch(b.url + 'baseConfig.js', {cache: 'no-cache'})).text();
     b.cfg = new Function(txt + '\n;return BASE_CONFIG;')();
   } catch (e) { b.err = 'Could not reach ' + b.code + ' — check the internet connection.'; schedule(); return; }
-  b.builtIn = (b.cfg.crewCars || []).map(c => Object.assign({}, c, {img: c.img ? (/^(data:|https?:)/.test(c.img) ? c.img : b.url + c.img) : null}));
-  b.db = firebase.initializeApp(b.cfg.firebaseConfig, b.id).firestore();
+  b.builtIn = (b.noApp ? YQT_CARS : (b.cfg.crewCars || [])).map(c => Object.assign({}, c, {img: c.img ? (/^(data:|https?:)/.test(c.img) ? c.img : b.url + c.img) : null}));
+  b.db = firebase.initializeApp(b.cfg.firebaseConfig, b.id).firestore();   // YQT: YKF's project (its cfg), its own record
   const fail = what => e => { console.log(b.code, what, e); b.err = 'Could not load ' + b.code + '\'s ' + what + '.'; schedule(); };
-  b.db.collection('crewCarData').doc('all').onSnapshot(s => { b.data = s.exists ? s.data() : {}; b.ready = true; b.err = ''; schedule(); }, fail('cars'));
-  b.db.collection('appConfig').doc('customCrewCars').onSnapshot(async s => {
+  b.db.collection('crewCarData').doc(b.record).onSnapshot(s => { b.data = s.exists ? s.data() : {}; b.ready = true; b.err = ''; schedule(); }, fail('cars'));
+  if (!b.noApp) b.db.collection('appConfig').doc('customCrewCars').onSnapshot(async s => {
     b.custom = ((s.exists && s.data().cars) || []).filter(c => !c.retired);
     await Promise.all(b.custom.filter(c => !b.imgs[c.key] || b.imgs[c.key].at !== c.imgAt).map(c =>
       b.db.collection('appConfig').doc('crewCarImg_' + c.key).get()
@@ -373,7 +385,8 @@ async function loadBase(b) {
 let _bt = null;
 function fetchBouncieSoon() { clearTimeout(_bt); _bt = setTimeout(fetchBouncie, 400); }
 async function fetchBouncie() {
-  const pairs = BASES.flatMap(b => b.custom.filter(c => c.bouncieImei).map(c => c.key + ':' + c.bouncieImei));
+  const pairs = BASES.flatMap(b => b.custom.filter(c => c.bouncieImei).map(c => c.key + ':' + c.bouncieImei))
+    .concat(YQT_CARS.filter(c => c.imei).map(c => c.key + ':' + c.imei));
   try {
     const r = await fetch(WORKER + '/vehicles' + (pairs.length ? '?add=' + encodeURIComponent(pairs.join(',')) : ''));
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -466,7 +479,7 @@ function render() {
   } else { res.hidden = true; res.innerHTML = ''; }
 
   document.getElementById('cols').innerHTML = BASES.map(b => {
-    if (!b.cfg || (!b.ready && !b.err)) return `<section class="col open"><div class="bh" style="cursor:default"><div class="id"><div class="code">${b.code}</div><div class="bn">Groomies ${b.code}</div></div></div><div class="${b.err ? 'err' : 'empty'}">${b.err ? esc(b.err) : 'Loading…'}</div></section>`;
+    if (!b.cfg || (!b.ready && !b.err)) return `<section class="col open"><div class="bh" style="cursor:default"><div class="id"><div class="code">${b.code}</div><div class="bn">${esc(b.label)}</div></div></div><div class="${b.err ? 'err' : 'empty'}">${b.err ? esc(b.err) : 'Loading…'}</div></section>`;
     const vs = carsOf(b).map(c => view(b, c));
     const nOut = vs.filter(v => v.out).length, nAttn = vs.filter(v => v.issues.length).length;
     const rank = v => v.out ? 0 : v.level === 'r' ? 1 : v.level === 'a' ? 2 : 3;
@@ -475,7 +488,7 @@ function render() {
     const open = !S.closed.has(b.id);
     return `<section class="col${open ? ' open' : ''}" aria-label="${b.code} crew cars">
       <button class="bh" aria-expanded="${open}" aria-controls="list-${b.id}" onclick="toggleBase('${b.id}')">
-        <div class="id"><div class="code">${b.code}</div><div class="bn">Groomies ${b.code}</div></div>
+        <div class="id"><div class="code">${b.code}</div><div class="bn">${esc(b.label)}</div></div>
         <div class="ratio" title="${home} at base · ${nOut} out">${home ? `<span style="flex:${home};background:#2F9E5F"></span>` : ''}${nOut ? `<span style="flex:${nOut};background:var(--amber)"></span>` : ''}</div>
         <div class="counts"><span><b>${vs.length}</b> cars</span><span class="o"><b>${nOut}</b> out</span><span class="r"><b>${nAttn}</b> need a look</span></div>
         <span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
@@ -593,8 +606,11 @@ function overviewHtml(v, trips) {
     const dotc = s => s === 'r' ? 'var(--red)' : s === 'a' ? 'var(--amber)' : s === 'ok' ? 'var(--green)' : 'var(--t3)';
     W.push(`<div class="w${lvl ? ' ' + lvl : ''}"><div class="wt"><b><i>🩺</i>Health</b>${lvl === 'r' ? '<span class="badge b-r">Needs a look</span>' : lvl === 'a' ? '<span class="badge b-a">Check</span>' : v.bOk ? '<span class="badge b-ok">All good</span>' : '<span class="badge b-n">No GPS</span>'}</div>
       <div class="rows">${rows.map(r => `<div class="rw"><span class="dot" style="background:${dotc(r[2])}"></span><span class="k">${r[0]}</span><span class="v" style="color:${r[2] === 'r' ? '#FCA5A5' : r[2] === 'n' ? 'var(--t3)' : 'var(--t1)'}">${esc(r[1])}</span></div>${(r[3] || []).map(s => `<div class="rw-sub${r[2] === 'r' ? ' r' : ''}">${esc(s)}</div>`).join('')}`).join('')}</div></div>`); }
-  // 🛢️ Service
-  { const kmTxt = v.km ? v.km.toLocaleString('en-CA') : '—';
+  // 🛢️ Service (a base with no app: just the km from the tracker, as one wide widget)
+  if (v.b.noApp) W.push(`<div class="w" style="grid-column:span 2"><div class="wt"><b><i>🧭</i>Km</b>${v.km ? '<span class="badge b-n">from GPS</span>' : ''}</div>
+      <div class="wnum">${v.km ? v.km.toLocaleString('en-CA') : '—'} <span class="wsub">km</span></div>
+      <div class="wsub dim">Oil change and papers aren't tracked for ${v.b.code} yet (no Groomies ${v.b.code} app).</div></div>`);
+  else { const kmTxt = v.km ? v.km.toLocaleString('en-CA') : '—';
     if (v.svc != null) {
       const due = v.svc <= 500, col = due ? '#EF4444' : v.svc <= 2000 ? '#F59E0B' : '#3B82F6', pct = Math.min(100, Math.max(4, (10000 - v.svc) / 10000 * 100));
       W.push(`<div class="w${due ? ' a' : ''}"><div class="wt"><b><i>🛢️</i>Service</b><span class="badge ${due ? 'b-a' : 'b-ok'}">${v.svc.toLocaleString('en-CA')} km to go</span></div>
@@ -606,7 +622,7 @@ function overviewHtml(v, trips) {
         <div class="wsub dim">Enter the next oil-change km in the app to see how far it is.</div></div>`);
     } }
   // 📄 Papers
-  { const row = (l, iso) => { if (!iso) return [l, 'Not set', 'n', ''];
+  if (!v.b.noApp) { const row = (l, iso) => { if (!iso) return [l, 'Not set', 'n', ''];
       const n = daysTo(iso); return [l, dateOnly(iso), n < 0 ? 'r' : n <= 30 ? 'a' : 'ok', n < 0 ? 'expired ' + (-n) + ' day' + (n === -1 ? '' : 's') + ' ago' : n === 0 ? 'ends today' : 'in ' + n + ' day' + (n === 1 ? '' : 's')]; };
     const rows = [row('Registration', d.regExpiry), row('Insurance', d.insuranceExpiry)];
     const lvl = rows.some(r => r[2] === 'r') ? 'r' : rows.some(r => r[2] === 'a') ? 'a' : '';
@@ -658,7 +674,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('q').focus(); }
 });
 // a shared link to one car: …/crew-cars.html#yxl-yxlFocus
-function openFromHash() { const m = /^#(ykf|yav|yxl)-(.+)$/.exec(location.hash); if (m) openCar(m[1], decodeURIComponent(m[2])); }
+function openFromHash() { const m = /^#(ykf|yav|yxl|yqt)-(.+)$/.exec(location.hash); if (m) openCar(m[1], decodeURIComponent(m[2])); }
 window.addEventListener('hashchange', openFromHash);
 
 BASES.forEach(loadBase);
