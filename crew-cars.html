@@ -250,7 +250,7 @@ table.trips{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
 <footer>
   <span>Read only: nothing can be changed from this page. Who has a car updates the moment someone takes or returns it with its chip or QR code.</span>
   <span id="gpsNote">Fuel, battery and engine from the car's GPS tracker, every 2 minutes.</span>
-  <span style="flex-basis:100%;text-align:center;font-size:9px;opacity:.45;margin-top:14px">© 2026 Daniel Aristizabal. All rights reserved.</span>
+  <span style="flex-basis:100%;text-align:center;font-size:9px;opacity:.45;margin-top:14px">Some car photos are stand-ins of the same model from Wikimedia Commons, cut out from the originals: 2013 and 2010 Dodge Grand Caravan by Elise240SX (<a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:inherit">CC BY-SA 4.0</a>), 2008 Dodge Grand Caravan by IFCAR (public domain).<br>© 2026 Daniel Aristizabal. All rights reserved.</span>
 </footer>
 
 <div class="drawer" id="drawer" hidden>
@@ -396,9 +396,16 @@ async function fetchBouncie() {
 }
 
 // ── what each car looks like right now (same rules as the app's Crew Cars page) ──
+// Stand-in photos for cars added in an app without a picture yet (Dec 2026, free photos from Wikimedia Commons of the
+// same model and colour, cut out). A real photo added in the app always wins.
+const STAND_IN = {
+  yxlWhiteVan:  'cars/yxl-whitevan.png',    // 2013 Dodge Grand Caravan, Elise240SX, CC BY-SA 4.0
+  yxlBlackVan:  'cars/yxl-blackvan.png',    // 2008 Dodge Grand Caravan SE, IFCAR, public domain (mirrored)
+  yxlSilverVan: 'cars/yxl-silvervan.png',   // 2010 Dodge Grand Caravan SE, Elise240SX, CC BY-SA 4.0
+};
 function carsOf(b) {
   const keys = new Set(b.builtIn.map(c => c.key));
-  return [...b.builtIn, ...b.custom.filter(c => !keys.has(c.key)).map(c => Object.assign({}, c, {img: (b.imgs[c.key] || {}).img || null}))];
+  return [...b.builtIn, ...b.custom.filter(c => !keys.has(c.key)).map(c => Object.assign({}, c, {img: (b.imgs[c.key] || {}).img || (STAND_IN[c.key] ? ROOT + 'groomers-ykf/' + STAND_IN[c.key] : null)}))];
 }
 function view(b, car) {
   const d = b.data[car.key] || {}, bo = S.bouncie[car.key], bOk = !!(bo && bo.status === 'ok');
