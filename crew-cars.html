@@ -91,6 +91,12 @@ button{font:inherit;color:inherit}
 .cc .st{display:flex;align-items:flex-start;gap:7px;font-size:12.5px;color:var(--t2);line-height:1.4}
 .cc .st svg{flex:none;margin-top:1px}
 .cc .st.o{color:var(--t1)}
+.cc .who{display:flex;align-items:center;gap:10px;margin:1px 0}
+.cc .who>div{min-width:0}
+.cc .who .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--t1);color:#0B0C0E;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.cc .who .av.e{background:none;border:1px solid #5A5B62;color:var(--t2)}
+.cc .who b{display:block;font-size:17px;font-weight:650;line-height:1.2;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc .who .s{display:block;font-size:11.5px;color:var(--t2);line-height:1.35}
 .cc .fu{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t2)}
 .ticks{display:flex;gap:2px;flex:1;max-width:150px}
 .ticks i{flex:1;height:9px;border-radius:1.5px;background:#2E2F35}
@@ -505,9 +511,15 @@ function sayHtml(vs) {
 }
 function cardHtml(v, showBase) {
   const {car, trip, d} = v, lu = d.lastUse || {};
-  const backBy = trip.backAt ? trip.returnedBy : lu.name, backAt = trip.backAt || lu.at;
-  const st = v.out ? `<div class="st o">${ICN.key}<span>Out with ${esc(trip.by || 'someone')} · since ${esc(when(trip.outAt))} · ${since(trip.outAt)}</span></div>`
-    : `<div class="st">${ICN.car}<span>At base${backBy && backAt ? ` · back from ${esc(String(backBy).replace('(marked in app)', 'the app'))}, ${esc(dayLbl(backAt))}` : ''}</span></div>`;
+  // the person, shown big on every card: who has it now, or who had it last
+  const clean = n => String(n || '').replace('(marked in app)', '').trim();
+  const backAt = trip.backAt || lu.at, retBy = trip.backAt ? String(trip.returnedBy || '') : '';
+  const who = v.out ? clean(trip.by) || 'Someone' : clean(trip.backAt ? trip.by || trip.returnedBy : lu.name);
+  const ini = n => n.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).slice(0, 2).map(w => w.replace(/[^A-Za-z0-9]/g, '')[0]).join('').toUpperCase();
+  const sub = v.out ? `Has it out · since ${esc(when(trip.outAt))} · ${since(trip.outAt)}`
+    : !who ? 'No trips recorded yet'
+    : `At base · back ${esc(dayLbl(backAt))}${/marked in app/.test(retBy) ? ' · marked in the app' : clean(retBy) && clean(retBy) !== who ? ' · returned by ' + esc(clean(retBy)) : ''}`;
+  const st = `<div class="who">${who ? `<span class="av">${esc(ini(who) || '?')}</span>` : `<span class="av e">${ICN.car}</span>`}<div><b>${esc(who || 'At base')}</b><span class="s">${sub}</span></div></div>`;
   const lit = v.fuelPct == null ? 0 : Math.round(v.fuelPct * 20);
   return `<button class="cc${v.out ? ' o' : v.issues.length ? ' p' : ''}" onclick="openCar('${v.b.id}','${car.key}')" aria-label="${esc(car.name)}, ${v.out ? 'out with ' + esc(trip.by) : 'at base'}${v.issues.length ? ', needs a look' : ''}">
     <div class="ph"><img src="${esc(v.img)}" alt="" loading="lazy">${showBase || v.issues.length ? `<span class="tl">${showBase ? `<span class="bt">${v.b.code}</span>` : ''}${v.issues.length ? `<span class="att"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 1.6 20.6h20.8z" fill="#F5F5F7" stroke="#F5F5F7" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.6v4.8M12 17.2v.3" stroke="#0B0C0E" stroke-width="2.2" stroke-linecap="round"/></svg>Attention</span>` : ''}</span>` : ''}${car.plate ? `<span class="plate">${esc(car.plate)}</span>` : ''}</div>
