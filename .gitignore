@@ -1,1 +1,5 @@
 functions/node_modules/
+OPENSKY_PASSWORD/
+.env
+*.pem
+*service-account*.json
