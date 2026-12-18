@@ -511,14 +511,13 @@ function sayHtml(vs) {
 }
 function cardHtml(v, showBase) {
   const {car, trip, d} = v, lu = d.lastUse || {};
-  // the person, shown big on every card: who has it now, or who had it last
+  // current status, shown big on every card: who has it now, or "At base"
   const clean = n => String(n || '').replace('(marked in app)', '').trim();
-  const backAt = trip.backAt || lu.at, retBy = trip.backAt ? String(trip.returnedBy || '') : '';
-  const who = v.out ? clean(trip.by) || 'Someone' : clean(trip.backAt ? trip.by || trip.returnedBy : lu.name);
+  const backAt = trip.backAt || lu.at;
+  const who = v.out ? clean(trip.by) || 'Someone' : '';   // current status only: a car at base shows no name (past drivers are in History)
   const ini = n => n.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).slice(0, 2).map(w => w.replace(/[^A-Za-z0-9]/g, '')[0]).join('').toUpperCase();
   const sub = v.out ? `Has it out · since ${esc(when(trip.outAt))} · ${since(trip.outAt)}`
-    : !who ? 'No trips recorded yet'
-    : `At base · back ${esc(dayLbl(backAt))}${/marked in app/.test(retBy) ? ' · marked in the app' : clean(retBy) && clean(retBy) !== who ? ' · returned by ' + esc(clean(retBy)) : ''}`;
+    : backAt ? `Back since ${esc(dayLbl(backAt))}` : 'No trips recorded yet';
   const st = `<div class="who">${who ? `<span class="av">${esc(ini(who) || '?')}</span>` : `<span class="av e">${ICN.car}</span>`}<div><b>${esc(who || 'At base')}</b><span class="s">${sub}</span></div></div>`;
   const lit = v.fuelPct == null ? 0 : Math.round(v.fuelPct * 20);
   return `<button class="cc${v.out ? ' o' : v.issues.length ? ' p' : ''}" onclick="openCar('${v.b.id}','${car.key}')" aria-label="${esc(car.name)}, ${v.out ? 'out with ' + esc(trip.by) : 'at base'}${v.issues.length ? ', needs a look' : ''}">
