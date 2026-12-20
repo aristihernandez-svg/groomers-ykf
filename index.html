@@ -1365,25 +1365,25 @@ body::before{
 .cw-lh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--t2);margin-top:4px}
 .cw-lh span:last-child{font-weight:500;font-size:12px}
 .cw-list{display:flex;flex-direction:column;gap:8px}
-.cw-row{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+/* One row per fix, edited in place: tap the name to change the fix type, tap the chart altitude to type a new one,
+   swipe left to remove. No panel opens. */
+.cw-row{display:flex;align-items:center;gap:10px;min-height:68px;padding:8px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;touch-action:pan-y;transition:transform .2s,opacity .2s}
 .cw-row.min{border:2px solid var(--cw-fly)}
-.cw-sum{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:10px 14px;border:0;background:none;color:var(--t1);text-align:left;cursor:pointer;font:inherit}
-.cw-sum .cw-nm{font-size:14px;font-weight:700}
+.cw-row.gone{transform:translateX(-110%);opacity:0}
+.cw-rl{flex:1;min-width:0}
+.cw-nmw{position:relative;display:inline-block;max-width:100%}
+.cw-nmw::after{content:'▾';position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--t2);pointer-events:none}
+.cw-nm{-webkit-appearance:none;appearance:none;max-width:100%;min-height:30px;border:0;background:none;color:var(--t1);font:700 14px Inter,-apple-system,sans-serif;padding:2px 16px 2px 0;cursor:pointer;text-overflow:ellipsis}
 .cw-row.min .cw-nm{color:var(--cw-fly);font-weight:800}
-.cw-sum .cw-pb{font-size:13px;color:var(--t2);margin-top:1px}
-.cw-sum .cw-fl{margin-left:auto;font-size:40px;color:var(--cw-fly)}
+.cw-pbl{display:flex;align-items:center;gap:8px;margin-top:2px;min-width:0}
+.cw-ain{flex:none;width:6ch;min-height:38px;padding:2px 6px;border:1px dashed var(--cw-bar);border-radius:8px;background:var(--bg);color:var(--t1);font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:22px;font-weight:700;text-align:center}
+.cw-ain:focus{border:1px solid var(--cw-fly);outline:2px solid var(--cw-fly);outline-offset:0}
+.cw-ain::placeholder{color:var(--t2);opacity:.55}
+.cw-cor{font-size:13px;color:var(--t2);min-width:0}
+.cw-cor em{color:#F59E0B;font-style:normal;font-weight:700}
+.cw-fl{margin-left:auto;font-size:40px;color:var(--cw-fly);flex:none}
 .cw-row.min .cw-fl{font-size:48px;color:var(--t1)}
-.cw-sum .cw-fl.cw-dash{color:var(--t2);font-size:30px}
-.cw-ed{display:none;padding:0 14px 12px;border-top:1px solid var(--border)}
-.cw-row.open .cw-ed{display:block}
-.cw-edr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,120px);gap:8px;margin-top:10px}
-.cw-ed select,.cw-ed input{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--cw-bar);background:var(--bg);color:var(--t1);font-size:16px}
-.cw-ed input{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:24px;font-weight:700}
-.cw-how{font-size:12px;color:var(--t2);margin-top:8px;line-height:1.45}
-.cw-how em{color:#F59E0B;font-style:normal;font-weight:700}
-.cw-edb{display:flex;gap:8px;margin-top:10px}
-.cw-edb button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--cw-bar);background:var(--bg);color:var(--t1);font-size:15px;font-weight:700;cursor:pointer}
-.cw-edb .cw-rm{color:#EF4444}
+.cw-fl.cw-dash{color:var(--t2);font-size:30px}
 .cw-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
 .cw-act button{height:52px;border-radius:14px;border:1px solid var(--cw-bar);background:var(--bg2);color:var(--t1);font-size:16px;font-weight:700;cursor:pointer}
 .cw-act .cw-pri{background:#0A7CC2;border-color:#0A7CC2;color:#fff}
@@ -1401,7 +1401,7 @@ body::before{
 .cw tr.hr td.hc{background:#0a9be6;color:#fff;font-weight:800}
 .cw ul,.cw ol{margin:0;padding-left:20px;font-size:14px;line-height:1.45}
 .cw li{margin-bottom:6px}
-@media(max-width:360px){.cw-sum .cw-fl{font-size:34px}.cw-row.min .cw-fl{font-size:40px}.cw-big{font-size:28px}}
+@media(max-width:360px){.cw-fl{font-size:34px}.cw-row.min .cw-fl{font-size:40px}.cw-big{font-size:28px}}
 
 /* WEEK */
 .week-list{padding:0;display:flex;flex-direction:column;gap:0}
@@ -12646,40 +12646,33 @@ function cwInit(){
 }
 
 function cwRowHTML(r){
-  const open = CW_open === r.id;
-  return `<div class="cw-row${CW_MINS.includes(r.type)?' min':''}${open?' open':''}" data-id="${r.id}">
-    <button type="button" class="cw-sum" data-act="tog" aria-expanded="${open}">
-      <span style="min-width:0"><span class="cw-nm" data-k="nm">${_hdEsc(cwType(r.type)[1])}</span><span class="cw-pb" data-k="pb" style="display:block"></span></span>
-      <span class="cw-fl cw-num" data-k="fly">–</span>
-    </button>
-    <div class="cw-ed">
-      <div class="cw-edr">
-        <select aria-label="Altitude type" data-f="type">${CW_TYPES.map(t=>`<option value="${t[0]}"${t[0]===r.type?' selected':''}>${t[1]}</option>`).join('')}</select>
-        <input type="text" inputmode="numeric" autocomplete="off" aria-label="Published altitude (ft)" placeholder="Chart alt" data-f="alt" value="${_hdEsc(r.alt)}">
-      </div>
-      <div class="cw-how" data-k="how"></div>
-      <div class="cw-edb"><button type="button" class="cw-rm" data-act="rm">Remove</button><button type="button" data-act="tog">Done</button></div>
-    </div></div>`;
+  return `<div class="cw-row${CW_MINS.includes(r.type)?' min':''}" data-id="${r.id}">
+    <div class="cw-rl">
+      <span class="cw-nmw"><select class="cw-nm" data-f="type" aria-label="Fix type">${CW_TYPES.map(t=>`<option value="${t[0]}"${t[0]===r.type?' selected':''}>${t[1]}</option>`).join('')}</select></span>
+      <div class="cw-pbl"><input class="cw-ain" type="text" inputmode="numeric" autocomplete="off" aria-label="Chart altitude (ft)" data-f="alt" data-hint="Alt" placeholder="Alt" value="${_hdEsc(r.alt)}"><span class="cw-cor" data-k="cor"></span></div>
+    </div>
+    <span class="cw-fl cw-num" data-k="fly">–</span>
+  </div>`;
 }
 
 function renderColdCorr(el){
   setBar({title:'Cold Weather', back:CW_BACK, backFn:closeColdCorr});
   const fab=document.getElementById('fab'); if(fab) fab.style.display='none';
   cwInit();
-  // Live Bored Board updates redraw this tab: keep the screen (and whatever is being typed) as it is.
+  // Live board updates redraw this tab: keep the screen (and whatever is being typed) as it is.
   if(el.querySelector('#cwRoot')) return;
   el.innerHTML = `<div class="cw" id="cwRoot">
     <div class="cw-top">
       <div class="cw-box">
         <label class="cw-lbl" for="cwElev">Field elevation</label>
-        <div class="cw-unit"><input id="cwElev" class="cw-big cw-num" type="text" inputmode="numeric" autocomplete="off" placeholder="${CW_ELEV_HINT}" value="${_hdEsc(CW.elev)}"><span>ft</span></div>
+        <div class="cw-unit"><input id="cwElev" class="cw-big cw-num" type="text" inputmode="numeric" autocomplete="off" data-hint="${CW_ELEV_HINT}" placeholder="${CW_ELEV_HINT}" value="${_hdEsc(CW.elev)}"><span>ft</span></div>
         <div class="cw-sub">Altimeter-setting source</div>
       </div>
       <div class="cw-box">
         <div class="cw-lbl"><label for="cwTemp">Temperature °C</label><button type="button" data-act="tsign" aria-label="Change sign">±</button></div>
         <div class="cw-tmp">
           <button type="button" data-act="tdn" aria-label="One degree colder">−</button>
-          <input id="cwTemp" class="cw-big cw-num" type="text" inputmode="decimal" autocomplete="off" placeholder="−20" value="${_hdEsc(CW.temp)}">
+          <input id="cwTemp" class="cw-big cw-num" type="text" inputmode="decimal" autocomplete="off" data-hint="−20" placeholder="−20" value="${_hdEsc(CW.temp)}">
           <button type="button" data-act="tup" aria-label="One degree warmer">+</button>
         </div>
       </div>
@@ -12693,10 +12686,10 @@ function renderColdCorr(el){
       <button type="button" data-act="ref">Chart &amp; rules</button>
     </div>
     <div class="cw-mini"><button type="button" data-act="ex">Load CAP GEN example</button><button type="button" data-act="clr">Clear all</button></div>
-    <p class="cw-note" style="margin:0;text-align:center">Tap an altitude to edit it. Correcting a mandatory or missed-approach altitude? Tell ATC before the fix. Never correct ATC-assigned or vectoring altitudes.</p>
+    <p class="cw-note" style="margin:0;text-align:center">Tap a number to change it, tap a fix name to change its type, swipe a row left to remove it. Correcting a mandatory or missed-approach altitude? Tell ATC before the fix. Never correct ATC-assigned or vectoring altitudes.</p>
     <div class="cw-card" id="cwRef">
       <h4>Altitude correction chart</h4>
-      <div class="cw-note" style="margin:-2px 0 8px">Feet to add, by aerodrome temperature (°C) and height above the elevation of the altimeter setting source (ft). Cells used for the open or first altitude are highlighted.</div>
+      <div class="cw-note" style="margin:-2px 0 8px">Feet to add, by aerodrome temperature (°C) and height above the elevation of the altimeter setting source (ft). Cells used for the altitude you last tapped (or the first one) are highlighted.</div>
       <div class="cw-scroll"><table id="cwChart"></table></div>
       <p class="cw-note">Chart values are rounded up to the next 10 ft and are added to published minimum IFR altitudes. Use the temperature from the reporting station nearest the aircraft (normally the aerodrome).</p>
     </div>
@@ -12722,67 +12715,76 @@ function renderColdCorr(el){
   root.addEventListener('input', cwOnInput);
   root.addEventListener('change', cwOnInput);
   root.addEventListener('click', cwOnClick);
-  root.addEventListener('focusin', cwAltFocus);
-  root.addEventListener('focusout', cwAltBlur);
-  if(CW_open!=null) cwSetOpen(CW_open);
+  root.addEventListener('focusin', cwFocus);
+  root.addEventListener('focusout', cwBlur);
+  root.addEventListener('touchstart', cwSwipeStart, {passive:true});
+  root.addEventListener('touchend', cwSwipeEnd, {passive:true});
   cwCalc();
 }
 
+// Every number box (elevation, temperature, each chart altitude) empties when tapped so the new number can be typed
+// straight in. The old number shows faintly as a hint, stays in use while the box is empty, and comes back if you
+// leave the box without typing.
+function cwRowOf(t){ const row=t.closest('.cw-row'); return row && CW.rows.find(x=>String(x.id)===row.dataset.id); }
+function cwModel(t){ if(t.id==='cwElev') return CW.elev; if(t.id==='cwTemp') return CW.temp; return cwRowOf(t)?.alt ?? ''; }
+function cwIsNum(t){ return t.id==='cwElev' || t.id==='cwTemp' || t.dataset.f==='alt'; }
+function cwFocus(e){
+  const t=e.target; if(!cwIsNum(t)) return;
+  if(t.dataset.f==='alt'){ const r=cwRowOf(t); if(r && CW_open!==r.id){ CW_open=r.id; cwCalc(); } }
+  if('prev' in t.dataset) return;
+  const v=cwModel(t); t.dataset.prev=v; t.placeholder=v || t.dataset.hint || ''; t.value='';
+}
+function cwBlur(e){
+  const t=e.target; if(!cwIsNum(t)) return;
+  if(t.value==='') t.value=cwModel(t);
+  t.placeholder=t.dataset.hint || ''; delete t.dataset.prev;
+}
 function cwOnInput(e){
   const t=e.target;
-  if(t.id==='cwElev') CW.elev=t.value;
-  else if(t.id==='cwTemp') CW.temp=t.value;
-  else { const row=t.closest('.cw-row'); const r=row && CW.rows.find(x=>String(x.id)===row.dataset.id); if(!r) return;
-    if(t.dataset.f==='type'){ r.type=t.value; row.classList.toggle('min', CW_MINS.includes(r.type)); row.querySelector('[data-k="nm"]').textContent=cwType(r.type)[1]; }
-    else if(t.dataset.f==='alt') r.alt = t.value==='' ? (t.dataset.prev ?? '') : t.value; } // emptied box keeps the old number until you type
+  const v = t.value==='' && 'prev' in t.dataset ? t.dataset.prev : t.value; // emptied box keeps the old number until you type
+  if(t.id==='cwElev') CW.elev=v;
+  else if(t.id==='cwTemp') CW.temp=v;
+  else { const r=cwRowOf(t); if(!r) return; const row=t.closest('.cw-row');
+    if(t.dataset.f==='type'){ r.type=t.value; row.classList.toggle('min', CW_MINS.includes(r.type)); }
+    else if(t.dataset.f==='alt') r.alt=v; }
   cwCalc();
-}
-// Tapping a fix's altitude box empties it so the new number can be typed straight in. The old number stays
-// as a faint hint, and comes back if you leave the box without typing.
-function cwAltRow(t){ const row=t.closest('.cw-row'); return row && CW.rows.find(x=>String(x.id)===row.dataset.id); }
-function cwAltEmpty(t){ const r=cwAltRow(t); if(!r || 'prev' in t.dataset) return;
-  t.dataset.prev = r.alt; t.placeholder = r.alt || 'Chart alt'; t.value = ''; }
-function cwAltRestore(t){ const r=cwAltRow(t); if(!r) return;
-  if(t.value==='') t.value = r.alt;
-  t.placeholder = 'Chart alt'; delete t.dataset.prev; }
-function cwAltFocus(e){ if(e.target.dataset?.f==='alt') cwAltEmpty(e.target); }
-function cwAltBlur(e){ if(e.target.dataset?.f==='alt') cwAltRestore(e.target); }
-function cwSetOpen(id){
-  CW_open = id;
-  document.querySelectorAll('#cwList .cw-row').forEach(row=>{
-    const on = String(row.dataset.id)===String(id), inp=row.querySelector('input[data-f="alt"]');
-    if(inp){ if(on) cwAltEmpty(inp); else cwAltRestore(inp); } // an opened row's altitude box starts empty
-    row.classList.toggle('open', on);
-    row.querySelector('.cw-sum').setAttribute('aria-expanded', on);
-  });
 }
 function cwOnClick(e){
   const b=e.target.closest('[data-act]'); if(!b) return;
   const act=b.dataset.act, tempEl=document.getElementById('cwTemp');
   if(act==='tdn'||act==='tup'){ let t=cwNum(CW.temp); t=isFinite(t)?Math.round(t)+(act==='tup'?1:-1):0; CW.temp=String(t); tempEl.value=CW.temp; }
-  else if(act==='tsign'){ const t=cwNum(CW.temp); CW.temp=isFinite(t)?String(-t):'-'; tempEl.value=CW.temp; tempEl.focus(); }
-  else if(act==='tog'){ const row=b.closest('.cw-row'); const id=Number(row.dataset.id); cwSetOpen(CW_open===id?null:id);
-    if(CW_open===id) row.querySelector('input[data-f="alt"]')?.focus(); }
-  else if(act==='add'){ const r={id:++CW_uid, type:CW.rows.length?'sd':'faf', alt:''}; CW.rows.push(r);
-    document.getElementById('cwList').insertAdjacentHTML('beforeend', cwRowHTML(r)); cwSetOpen(r.id);
+  else if(act==='tsign'){ const t=cwNum(CW.temp); if(!isFinite(t)) return; CW.temp=String(-t); tempEl.value=CW.temp; }
+  else if(act==='add'){ const r={id:++CW_uid, type:CW.rows.length?'sd':'faf', alt:''}; CW.rows.push(r); CW_open=r.id;
+    document.getElementById('cwList').insertAdjacentHTML('beforeend', cwRowHTML(r));
     document.querySelector(`.cw-row[data-id="${r.id}"] input[data-f="alt"]`)?.focus(); }
-  else if(act==='rm'){ const row=b.closest('.cw-row'); CW.rows=CW.rows.filter(x=>String(x.id)!==row.dataset.id); row.remove(); CW_open=null; }
   else if(act==='ref'){ document.getElementById('cwRef')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   else if(act==='ex'||act==='clr'){
     CW_prev = JSON.stringify({elev:CW.elev, temp:CW.temp, rows:CW.rows});
     cwLoad(act==='ex' ? CW_EXAMPLE : {elev:'', temp:'', rows:[{type:'faf'},{type:'mda'},{type:'ma'}]});
-    CW_open = act==='clr' && CW.rows[0] ? CW.rows[0].id : null;
-    cwRedraw();
+    CW_open=null; cwRedraw();
     toastUndo(act==='ex' ? 'Example loaded: 2262 ft, −50 °C' : 'Cleared', ()=>{ if(CW_prev){ cwLoad(JSON.parse(CW_prev)); CW_prev=null; CW_open=null; cwRedraw(); } });
     return;
   }
   haptic(); cwCalc();
 }
+// Swipe a row left to remove it (Undo in the toast).
+let CW_sx=0, CW_sy=0, CW_srow=null;
+function cwSwipeStart(e){ CW_srow=e.target.closest('.cw-row'); if(!CW_srow) return; CW_sx=e.touches[0].clientX; CW_sy=e.touches[0].clientY; }
+function cwSwipeEnd(e){
+  const row=CW_srow; CW_srow=null; if(!row) return;
+  const dx=e.changedTouches[0].clientX-CW_sx, dy=Math.abs(e.changedTouches[0].clientY-CW_sy);
+  if(dx>-70 || dy>40) return;
+  const idx=CW.rows.findIndex(x=>String(x.id)===row.dataset.id); if(idx<0) return;
+  const gone=CW.rows[idx]; document.activeElement?.blur?.();
+  haptic(); row.classList.add('gone');
+  setTimeout(()=>{ CW.rows.splice(CW.rows.indexOf(gone),1); row.remove(); if(CW_open===gone.id) CW_open=null; cwCalc(); }, 200);
+  toastUndo(`${cwType(gone.type)[1]} removed`, ()=>{ if(CW.rows.includes(gone)) return;
+    CW.rows.splice(Math.min(idx, CW.rows.length), 0, gone); cwRedraw(); });
+}
 function cwRedraw(){ const el=document.getElementById('content'); el.querySelector('#cwRoot')?.remove(); renderColdCorr(el); }
 
 function cwCalc(){
   const root=document.getElementById('cwRoot'); if(!root) return;
-  const set=(box,k,t)=>{ const n=box.querySelector(`[data-k="${k}"]`); if(n) n.textContent=t; };
   const e=cwNum(CW.elev), t=cwNum(CW.temp), hasE=isFinite(e), hasT=isFinite(t);
   const isa = hasE ? 15-1.98*e/1000 : NaN;
   document.getElementById('cwIsa').textContent = hasE ? `ISA at ${cwFmt(e)} ft: ${isa.toFixed(1)} °C` + (hasT ? ` · deviation ${t-isa>=0?'+':''}${(t-isa).toFixed(1)} °C` : '') : '';
@@ -12800,30 +12802,28 @@ function cwCalc(){
   }
   st.className='cw-st '+cls; st.querySelector('b').textContent=head; st.querySelector('small').textContent=sub;
   document.getElementById('cwCount').textContent = CW.rows.length===1 ? '1 altitude' : `${CW.rows.length} altitudes`;
-  let hl=null, hlOpen=null;
+  let hl=null, hlSel=null;
   for(const r of CW.rows){
     const box=root.querySelector(`.cw-row[data-id="${r.id}"]`); if(!box) continue;
-    const a=cwNum(r.alt), step=cwType(r.type)[2], fly=box.querySelector('[data-k="fly"]');
+    const a=cwNum(r.alt), step=cwType(r.type)[2], fly=box.querySelector('[data-k="fly"]'), cor=box.querySelector('[data-k="cor"]');
     const tail = r.type==='ma' ? ' · tell ATC' : '';
-    const out=(f,pb,how)=>{ fly.textContent=f; fly.classList.toggle('cw-dash', f==='–'); set(box,'pb',pb); set(box,'how',how); };
-    if(!isFinite(a)){ out('–','Tap to enter the chart altitude',''); continue; }
-    if(!hasE){ out('–',`${cwFmt(a)} · enter field elevation`,''); continue; }
+    const out=(f,txt,warn)=>{ fly.textContent=f; fly.classList.toggle('cw-dash', f==='–'); cor.textContent=txt;
+      if(warn){ const em=document.createElement('em'); em.textContent=' '+warn; cor.append(em); } };
+    if(!isFinite(a)){ out('–','← chart altitude'); continue; }
+    if(!hasE){ out('–','enter field elevation'); continue; }
     const h=a-e;
-    if(h<=0){ out('–',`${cwFmt(a)} · below field elevation`,'At or below the altimeter-source elevation: check the altitude.'); continue; }
-    if(!hasT){ out('–',`${cwFmt(a)} · enter temperature`,''); continue; }
-    if(ri===-2){ out('–',`${cwFmt(a)} · outside the chart`,'Below −50 °C: not calculated.'); continue; }
-    if(ri===-1){ out(cwFmt(a),`${cwFmt(a)} · no correction${tail}`,'Warmer than +10 °C: the chart gives no correction.'); continue; }
+    if(h<=0){ out('–','below field elevation'); continue; }
+    if(!hasT){ out('–','enter temperature'); continue; }
+    if(ri===-2){ out('–','outside the chart'); continue; }
+    if(ri===-1){ out(cwFmt(a),'no correction'+tail); continue; }
     const c=cwCorr(ri,h);
     if(!hl) hl={ri, lo:c.lo, hi:c.hi};
-    if(CW_open===r.id) hlOpen={ri, lo:c.lo, hi:c.hi};
-    const raw=a+c.c, f = c.c>0 ? cwCeil(raw,step) : a;
-    out(cwFmt(f), `${cwFmt(a)} · +${Math.round(c.c)} ft${tail}`, '');
-    const how=box.querySelector('[data-k="how"]');
-    how.textContent = `${cwFmt(h)} ft above the field. ${CW_T[ri]>0?'+':''}${CW_T[ri]} °C row${CW_T[ri]!==t?` (colder row for ${t} °C)`:''}: ${c.how} = ${cwF1(c.c)} ft → ${cwF1(raw)}, rounded up to the next ${step} ft. `;
-    const warn = c.flag || (ri===0 && h<1000 ? 'The +10 °C row is blank below 1,000 ft.' : '');
-    if(warn){ const em=document.createElement('em'); em.textContent=warn; how.append(em); }
+    if(CW_open===r.id) hlSel={ri, lo:c.lo, hi:c.hi};
+    const f = c.c>0 ? cwCeil(a+c.c,step) : a;
+    out(cwFmt(f), `+${Math.round(c.c)} ft${tail}`, c.flag || (ri===0 && h<1000 ? 'chart blank below 1,000 ft' : ''));
+    box.title = `${cwFmt(h)} ft above the field. ${CW_T[ri]>0?'+':''}${CW_T[ri]} °C row: ${c.how} = ${cwF1(c.c)} ft, rounded up to the next ${step} ft.`;
   }
-  hl = hlOpen || hl;
+  hl = hlSel || hl;
   if(!hl && hasT && ri>=0) hl={ri, lo:-1, hi:-1};
   const on=j=>hl && (j===hl.lo||j===hl.hi);
   document.getElementById('cwChart').innerHTML =
