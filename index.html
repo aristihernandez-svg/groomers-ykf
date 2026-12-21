@@ -1371,16 +1371,24 @@ body::before{
 .cw-row.min{border:2px solid var(--cw-fly)}
 .cw-row.gone{transform:translateX(-110%);opacity:0}
 .cw-rl{flex:1;min-width:0}
-.cw-nmw{position:relative;display:inline-block;max-width:100%}
-.cw-nmw::after{content:'▾';position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--t2);pointer-events:none}
-.cw-nm{-webkit-appearance:none;appearance:none;max-width:100%;min-height:30px;border:0;background:none;color:var(--t1);font:700 14px Inter,-apple-system,sans-serif;padding:2px 16px 2px 0;cursor:pointer;text-overflow:ellipsis}
+.cw-nmw{position:relative;display:block;max-width:100%}
+.cw-nmw::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--t2);pointer-events:none}
+.cw-nm{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:44px;border:1px solid var(--cw-bar);border-radius:10px;background:var(--bg);color:var(--t1);font:700 16px Inter,-apple-system,sans-serif;padding:8px 30px 8px 12px;cursor:pointer;text-overflow:ellipsis}
+.cw-row.min .cw-nm{border-color:var(--cw-fly)}
 .cw-row.min .cw-nm{color:var(--cw-fly);font-weight:800}
-.cw-pbl{display:flex;align-items:center;gap:8px;margin-top:2px;min-width:0}
+.cw-pbl{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:0}
 .cw-ain{flex:none;width:6ch;min-height:38px;padding:2px 6px;border:1px dashed var(--cw-bar);border-radius:8px;background:var(--bg);color:var(--t1);font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:22px;font-weight:700;text-align:center}
 .cw-ain:focus{border:1px solid var(--cw-fly);outline:2px solid var(--cw-fly);outline-offset:0}
 .cw-ain::placeholder{color:var(--t2);opacity:.55}
 .cw-cor{font-size:13px;color:var(--t2);min-width:0}
 .cw-cor em{color:#F59E0B;font-style:normal;font-weight:700}
+.cw-msa{padding:6px 14px 6px 10px}
+.cw-sec{position:relative;width:132px;height:118px;flex:none;color:var(--t2)}
+.cw-sec svg{position:absolute;left:0;top:0;width:132px;height:118px}
+.cw-msanm{position:absolute;left:50px;top:2px;max-width:none;transform:rotate(30deg);transform-origin:left top}
+.cw-msanm .cw-nm{width:auto;min-height:44px;min-width:76px;border:0;background:none;font-size:16px;letter-spacing:.06em;color:var(--t1);padding:8px}
+.cw-msanm::after{display:none}
+.cw-msabox.cw-ain{position:absolute;left:30px;top:58px;width:6ch;border:2px solid var(--t1);border-radius:2px;background:var(--bg)}
 .cw-fl{margin-left:auto;font-size:40px;color:var(--cw-fly);flex:none}
 .cw-row.min .cw-fl{font-size:48px;color:var(--t1)}
 .cw-fl.cw-dash{color:var(--t2);font-size:30px}
@@ -12599,8 +12607,9 @@ const CW_C = [
   [50,80,100,120,150,170,190,220,240,360,480,720,970,1210],
   [60,90,120,150,180,210,240,270,300,450,600,890,1190,1500]];
 const CW_TYPES = [['msa','MSA / TAA',100],['iaf','IAF / procedure turn',100],['int','Intermediate',100],['faf','FAF',100],
-  ['sd','Step-down fix',100],['da','DA',10],['mda','MDA straight-in',10],['cmda','Circling MDA',10],['ma','Missed approach / hold',100],['oth','Other',100]];
-const CW_MINS = ['da','mda','cmda'];
+  ['sd','Step-down fix',100],['mdada','MDA / DA',10],['da','DA',10],['mda','MDA straight-in',10],['cmda','Circling MDA',10],['ma','Missed approach / hold',100],['oth','Other',100]];
+const CW_MINS = ['mdada','da','mda','cmda'];
+const CW_DEFAULT_ROWS = [{type:'iaf'},{type:'faf'},{type:'mdada'},{type:'ma'},{type:'msa'}]; // what Clear all leaves, in this order
 const CW_EXAMPLE = {elev:'2262', temp:'-50', rows:[{type:'iaf',alt:'4000'},{type:'faf',alt:'3300'},{type:'mda',alt:'2840'},{type:'cmda',alt:'2840'}]};
 // Per-base settings (the same feature is copied into YAV and YXL with their own values)
 const CW_KEY = 'gykf_coldcorr', CW_BACK = 'Activity', CW_ELEV_HINT = '1055';
@@ -12645,7 +12654,25 @@ function cwInit(){
   cwLoad(saved && Array.isArray(saved.rows) ? saved : CW_EXAMPLE);
 }
 
+// The MSA row is drawn like the MSA sector on an approach chart: arc, two radials, the navaid, and the MSA in a box.
+function cwMsaRowHTML(r){
+  return `<div class="cw-row cw-msa" data-id="${r.id}">
+    <div class="cw-sec">
+      <svg viewBox="0 0 112 100" aria-hidden="true">
+        <path id="cwArc${r.id}" d="M12 8 A84 84 0 0 1 96 92" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 92 L12 8 M12 92 L96 92" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="12" cy="92" r="6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.5 1.8"/>
+        <circle cx="12" cy="92" r="1.8" fill="currentColor"/>
+      </svg>
+      <span class="cw-nmw cw-msanm"><select class="cw-nm" data-f="type" aria-label="Fix type">${CW_TYPES.map(t=>`<option value="${t[0]}"${t[0]===r.type?' selected':''}>${t[0]==='msa'?'MSA':t[1]}</option>`).join('')}</select></span>
+      <input class="cw-ain cw-msabox" type="text" inputmode="numeric" autocomplete="off" aria-label="Published MSA (ft)" data-f="alt" data-hint="MSA" placeholder="MSA" value="${_hdEsc(r.alt)}">
+      <span class="cw-cor" data-k="cor" hidden></span>
+    </div>
+    <span class="cw-fl cw-num" data-k="fly">–</span>
+  </div>`;
+}
 function cwRowHTML(r){
+  if(r.type==='msa') return cwMsaRowHTML(r);
   return `<div class="cw-row${CW_MINS.includes(r.type)?' min':''}" data-id="${r.id}">
     <div class="cw-rl">
       <span class="cw-nmw"><select class="cw-nm" data-f="type" aria-label="Fix type">${CW_TYPES.map(t=>`<option value="${t[0]}"${t[0]===r.type?' selected':''}>${t[1]}</option>`).join('')}</select></span>
@@ -12745,7 +12772,9 @@ function cwOnInput(e){
   if(t.id==='cwElev') CW.elev=v;
   else if(t.id==='cwTemp') CW.temp=v;
   else { const r=cwRowOf(t); if(!r) return; const row=t.closest('.cw-row');
-    if(t.dataset.f==='type'){ r.type=t.value; row.classList.toggle('min', CW_MINS.includes(r.type)); }
+    if(t.dataset.f==='type'){ const was=r.type; r.type=t.value;
+      if(was==='msa' || r.type==='msa') row.outerHTML = cwRowHTML(r); // switch between the MSA sector and a normal row
+      else row.classList.toggle('min', CW_MINS.includes(r.type)); }
     else if(t.dataset.f==='alt') r.alt=v; }
   cwCalc();
 }
@@ -12760,7 +12789,7 @@ function cwOnClick(e){
   else if(act==='ref'){ document.getElementById('cwRef')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   else if(act==='ex'||act==='clr'){
     CW_prev = JSON.stringify({elev:CW.elev, temp:CW.temp, rows:CW.rows});
-    cwLoad(act==='ex' ? CW_EXAMPLE : {elev:'', temp:'', rows:[{type:'faf'},{type:'mda'},{type:'ma'}]});
+    cwLoad(act==='ex' ? CW_EXAMPLE : {elev:'', temp:'', rows:CW_DEFAULT_ROWS});
     CW_open=null; cwRedraw();
     toastUndo(act==='ex' ? 'Example loaded: 2262 ft, −50 °C' : 'Cleared', ()=>{ if(CW_prev){ cwLoad(JSON.parse(CW_prev)); CW_prev=null; CW_open=null; cwRedraw(); } });
     return;
