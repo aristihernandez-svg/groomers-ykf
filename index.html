@@ -12609,7 +12609,7 @@ const CW_C = [
 const CW_TYPES = [['msa','MSA / TAA',100],['iaf','IAF / procedure turn',100],['int','Intermediate',100],['faf','FAF',100],
   ['sd','Step-down fix',100],['mdada','MDA / DA',10],['da','DA',10],['mda','MDA straight-in',10],['cmda','Circling MDA',10],['ma','Missed approach / hold',100],['oth','Other',100]];
 const CW_MINS = ['mdada','da','mda','cmda'];
-const CW_DEFAULT_ROWS = [{type:'iaf'},{type:'faf'},{type:'mdada'},{type:'ma'},{type:'msa'}]; // what Clear all leaves, in this order
+const CW_DEFAULT_ROWS = [{type:'msa'},{type:'iaf'},{type:'faf'},{type:'mdada'},{type:'ma'}]; // what Clear all leaves, in this order
 const CW_EXAMPLE = {elev:'2262', temp:'-50', rows:[{type:'iaf',alt:'4000'},{type:'faf',alt:'3300'},{type:'mda',alt:'2840'},{type:'cmda',alt:'2840'}]};
 // Per-base settings (the same feature is copied into YAV and YXL with their own values)
 const CW_KEY = 'gykf_coldcorr', CW_BACK = 'Activity', CW_ELEV_HINT = '1055';
