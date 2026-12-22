@@ -1344,7 +1344,7 @@ body::before{
 .cw-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}
 .cw-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:12px 14px;min-width:0}
 .cw-lbl{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:var(--t2)}
-.cw-lbl button{border:0;background:none;color:var(--cw-fly);font-size:13px;font-weight:700;padding:0 2px;min-height:28px;cursor:pointer}
+.cw-lbl button{border:0;background:none;color:var(--cw-fly);font-size:20px;font-weight:700;width:44px;height:44px;margin:-12px -10px -10px 0;cursor:pointer}
 .cw-big{width:100%;min-width:0;border:0;background:transparent;color:var(--t1);font-size:32px;padding:0;margin-top:4px;outline-offset:3px}
 .cw-big::placeholder{color:var(--t4,var(--t2));opacity:.6}
 .cw-unit{display:flex;align-items:baseline;gap:4px}.cw-unit .cw-big{width:5.2ch;flex:none}.cw-unit span{font-size:15px;color:var(--t2);font-weight:600}
@@ -12822,11 +12822,16 @@ function cwFocus(e){
 }
 function cwBlur(e){
   const t=e.target; if(!cwIsNum(t)) return;
+  if(t.id==='cwTemp' && cwNum(t.value)===0){ CW.temp='0'; t.value='0'; cwSave(); } // not "-0"
   if(t.value==='') t.value=cwModel(t);
   t.placeholder=t.dataset.hint || ''; delete t.dataset.prev;
 }
 function cwOnInput(e){
   const t=e.target;
+  // Phone number pads have no minus key and only cold matters here: a typed temperature is negative unless it starts with +.
+  // ± makes it positive.
+  if(t.id==='cwTemp' && e.type==='input'){ const s=t.value.replace(/[−–]/g,'-').trim();
+    if(s==='-') t.value=''; else if(/^[\d.,]/.test(s)) t.value='-'+s; }
   const v = t.value==='' && 'prev' in t.dataset ? t.dataset.prev : t.value; // emptied box keeps the old number until you type
   if(t.id==='cwElev') CW.elev=v;
   else if(t.id==='cwTemp') CW.temp=v;
@@ -12839,7 +12844,7 @@ function cwOnClick(e){
   const b=e.target.closest('[data-act]'); if(!b) return;
   const act=b.dataset.act, tempEl=document.getElementById('cwTemp');
   if(act==='tdn'||act==='tup'){ let t=cwNum(CW.temp); t=isFinite(t)?Math.round(t)+(act==='tup'?1:-1):0; CW.temp=String(t); tempEl.value=CW.temp; }
-  else if(act==='tsign'){ const t=cwNum(CW.temp); if(!isFinite(t)) return; CW.temp=String(-t); tempEl.value=CW.temp; }
+  else if(act==='tsign'){ const t=cwNum(CW.temp); if(!isFinite(t)) return; CW.temp=String(-t||0); tempEl.value=CW.temp; }
   else if(act==='add'){ const r={id:++CW_uid, slot:'', type:'sd', alt:''}; CW.rows.push(r); CW_open=r.id;
     document.getElementById('cwList').insertAdjacentHTML('beforeend', cwRowHTML(r));
     document.querySelector(`.cw-row[data-id="${r.id}"] input[data-f="alt"]`)?.focus(); }
