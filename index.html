@@ -1337,7 +1337,7 @@ body::before{
 .cw-tile h3{margin:0;font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-.2px}
 .cw-tile p{margin:5px 0 0;font-size:13px;line-height:1.35;opacity:.92}
 .cw-tile .cw-go{margin-left:auto;flex:none;font-size:28px;opacity:.85}
-/* Screen = design A ("Big answer"): published small, altitude to fly huge */
+/* Screen = an approach-plate plan view (RNAV T): type the chart altitude in its box, the altitude to fly is magenta */
 .cw{--cw-fly:#7FD3FF;--cw-bar:#2A3A5E;padding:14px 16px 100px;color:var(--t1);max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 [data-theme="premium-day"] .cw,[data-theme="standard-day"] .cw{--cw-fly:#0A66C2;--cw-bar:#C5D0E4}
 .cw-num{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
@@ -1382,16 +1382,41 @@ body::before{
 .cw-ain::placeholder{color:var(--t2);opacity:.55}
 .cw-cor{font-size:13px;color:var(--t2);min-width:0}
 .cw-cor em{color:#F59E0B;font-style:normal;font-weight:700}
-.cw-msa{padding:6px 14px 6px 10px}
-.cw-sec{position:relative;width:132px;height:118px;flex:none;color:var(--t2)}
-.cw-sec svg{position:absolute;left:0;top:0;width:132px;height:118px}
-.cw-msanm{position:absolute;left:50px;top:2px;max-width:none;transform:rotate(30deg);transform-origin:left top}
-.cw-msanm .cw-nm{width:auto;min-height:44px;min-width:76px;border:0;background:none;font-size:16px;letter-spacing:.06em;color:var(--t1);padding:8px}
-.cw-msanm::after{display:none}
-.cw-msabox.cw-ain{position:absolute;left:30px;top:58px;width:6ch;border:2px solid var(--t1);border-radius:2px;background:var(--bg)}
 .cw-fl{margin-left:auto;font-size:40px;color:var(--cw-fly);flex:none}
 .cw-row.min .cw-fl{font-size:48px;color:var(--t1)}
 .cw-fl.cw-dash{color:var(--t2);font-size:30px}
+/* The plate. Everything in the plan is placed in chart units (--u): the plan is 344 units wide. */
+.cw{--pl-bg:#0E1424;--pl-ink:#E8ECF5;--pl-mag:#FF7AC0;--pl-dim:#9AA6BF}
+[data-theme="premium-day"] .cw,[data-theme="standard-day"] .cw{--pl-bg:#fff;--pl-ink:#141414;--pl-mag:#B5126F;--pl-dim:#5A5A5A}
+.cw-plate{width:100%;max-width:460px;margin:0 auto;background:var(--pl-bg);color:var(--pl-ink);border:2px solid var(--pl-ink);border-radius:4px;overflow:hidden}
+.cw-plan{position:relative;container-type:inline-size;aspect-ratio:344/556}
+.cw-plan>svg{position:absolute;inset:0;width:100%;height:100%}
+.cw-plan text{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;fill:var(--pl-dim)}
+.cw-plan text.r{font-weight:700;fill:var(--pl-ink)}
+.cw-s{--u:1px;position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));display:flex;flex-direction:column;align-items:center;width:calc(64*var(--u))}
+@supports(width:1cqw){.cw-s{--u:calc(100cqw/344)}}
+.cw-s.side{flex-direction:row;width:auto;gap:calc(8*var(--u))}
+.cw-s.up{flex-direction:column-reverse}
+.cw-s input,.cw-min input{width:calc(64*var(--u,1px));height:calc(34*var(--u,1px));padding:0;border:1.5px solid var(--pl-ink);border-radius:2px;background:var(--pl-bg);color:var(--pl-ink);font:700 calc(21*var(--u,1px))/1 'Barlow Condensed','Arial Narrow',sans-serif;text-align:center}
+.cw-s input:not(:focus):placeholder-shown,.cw-min input:not(:focus):placeholder-shown{border-style:dashed;border-color:var(--pl-dim)}
+.cw-s input:focus,.cw-min input:focus{outline:3px solid var(--pl-mag);outline-offset:0}
+.cw-s input::placeholder,.cw-min input::placeholder{color:var(--pl-dim);opacity:.6}
+.cw-s b,.cw-min b{font:700 calc(30*var(--u,1px))/1 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--pl-mag);min-height:1em}
+.cw-s b.warn,.cw-min b.warn{text-decoration:underline wavy #F59E0B 2px;text-underline-offset:3px}
+/* Minima: a separate band under the plan, reversed heading, much bigger numbers */
+.cw-minh{display:flex;justify-content:space-between;align-items:baseline;background:var(--pl-ink);color:var(--pl-bg);padding:5px 12px;font-size:14px;font-weight:800}
+.cw-minh span:last-child{font-size:12px;font-weight:600}
+.cw-min{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cw-min label{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 12px;min-width:0}
+.cw-min label+label{border-left:1.5px solid var(--pl-ink)}
+.cw-min .n{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800}
+.cw-min .n svg{width:34px;height:18px;flex:none}
+.cw-min input{width:76px;height:40px;font-size:24px}
+.cw-min b{font-size:46px}
+.cw-info{font-size:13px;line-height:1.4;color:var(--t2);text-align:center;min-height:18px}
+.cw-info em{display:block;color:#F59E0B;font-style:normal;font-weight:700}
+[data-theme="premium-day"] .cw-info em,[data-theme="standard-day"] .cw-info em{color:#92400E}
+.cw-lh[hidden]{display:none}
 .cw-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
 .cw-act button{height:52px;border-radius:14px;border:1px solid var(--cw-bar);background:var(--bg2);color:var(--t1);font-size:16px;font-weight:700;cursor:pointer}
 .cw-act .cw-pri{background:#0A7CC2;border-color:#0A7CC2;color:#fff}
@@ -12609,7 +12634,12 @@ const CW_C = [
 const CW_TYPES = [['msa','MSA / TAA',100],['iaf','IAF / procedure turn',100],['int','Intermediate',100],['faf','FAF',100],
   ['sd','Step-down fix',100],['mdada','MDA / DA',10],['da','DA',10],['mda','MDA straight-in',10],['cmda','Circling MDA',10],['ma','Missed approach / hold',100],['oth','Other',100]];
 const CW_MINS = ['mdada','da','mda','cmda'];
-const CW_DEFAULT_ROWS = [{type:'msa'},{type:'iaf'},{type:'faf'},{type:'mdada'},{type:'ma'}]; // what Clear all leaves, in this order
+// The fixed boxes on the plate: [slot, altitude type, name]. Anything else goes in the "Other altitudes" list.
+const CW_SLOTS = [['nw','msa','MSA top left'],['ne','msa','MSA top right'],['sw','msa','MSA bottom left'],['se','msa','MSA bottom right'],
+  ['iaf1','iaf','Left IAF'],['iaf2','iaf','Centre IAF / IF'],['iaf3','iaf','Right IAF'],['faf','faf','FAF'],['sd','sd','Step-down'],['ma','ma','Missed approach'],
+  ['da','da','DA'],['mda','mda','MDA'],['cmda','cmda','Circling MDA']];
+// Where altitudes saved by the older list version go
+const CW_OLD = {msa:['nw','ne','sw','se'], iaf:['iaf2','iaf1','iaf3'], int:['iaf2'], faf:['faf'], sd:['sd'], mdada:['mda'], da:['da'], mda:['mda'], cmda:['cmda'], ma:['ma']};
 const CW_EXAMPLE = {elev:'2262', temp:'-50', rows:[{type:'iaf',alt:'4000'},{type:'faf',alt:'3300'},{type:'mda',alt:'2840'},{type:'cmda',alt:'2840'}]};
 // Per-base settings (the same feature is copied into YAV and YXL with their own values)
 const CW_KEY = 'gykf_coldcorr', CW_BACK = 'Activity', CW_ELEV_HINT = '1055';
@@ -12645,34 +12675,61 @@ function cwCorr(ri,h){
 function cwCeil(x,step){ return Math.ceil(x/step-1e-9)*step; }
 
 function cwLoad(d){
-  CW = {elev:String(d?.elev??''), temp:String(d?.temp??''), rows:(d?.rows||[]).map(r=>({id:++CW_uid, type:cwType(r.type)[0], alt:String(r.alt??'')}))};
+  const slots = CW_SLOTS.map(s=>({id:++CW_uid, slot:s[0], type:s[1], alt:''})), extra=[];
+  for(const r of d?.rows||[]){
+    const alt=String(r.alt??''), type=cwType(r.type)[0];
+    let s=null;
+    if(r.slot) s=slots.find(x=>x.slot===r.slot);
+    else if(r.slot===undefined){ if(!alt) continue; s=(CW_OLD[type]||[]).map(k=>slots.find(x=>x.slot===k)).find(x=>!x.alt); }
+    if(s) s.alt=alt; else extra.push({id:++CW_uid, slot:'', type, alt});
+  }
+  CW = {elev:String(d?.elev??''), temp:String(d?.temp??''), rows:[...slots, ...extra]};
 }
-function cwSave(){ try{ localStorage.setItem(CW_KEY, JSON.stringify({elev:CW.elev, temp:CW.temp, rows:CW.rows.map(r=>({type:r.type, alt:r.alt}))})); }catch(e){} }
+function cwPack(){ return JSON.stringify({elev:CW.elev, temp:CW.temp, rows:CW.rows.map(r=>({slot:r.slot, type:r.type, alt:r.alt}))}); }
+function cwSave(){ try{ localStorage.setItem(CW_KEY, cwPack()); }catch(e){} }
 function cwInit(){
   if(CW) return;
   let saved=null; try{ saved=JSON.parse(localStorage.getItem(CW_KEY)||'null'); }catch(e){}
   cwLoad(saved && Array.isArray(saved.rows) ? saved : CW_EXAMPLE);
 }
 
-// The MSA row is drawn like the MSA sector on an approach chart: arc, two radials, the navaid, and the MSA in a box.
-function cwMsaRowHTML(r){
-  return `<div class="cw-row cw-msa" data-id="${r.id}">
-    <div class="cw-sec">
-      <svg viewBox="0 0 112 100" aria-hidden="true">
-        <path id="cwArc${r.id}" d="M12 8 A84 84 0 0 1 96 92" fill="none" stroke="currentColor" stroke-width="2"/>
-        <path d="M12 92 L12 8 M12 92 L96 92" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <circle cx="12" cy="92" r="6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.5 1.8"/>
-        <circle cx="12" cy="92" r="1.8" fill="currentColor"/>
-      </svg>
-      <span class="cw-nmw cw-msanm"><select class="cw-nm" data-f="type" aria-label="Fix type">${CW_TYPES.map(t=>`<option value="${t[0]}"${t[0]===r.type?' selected':''}>${t[0]==='msa'?'MSA':t[1]}</option>`).join('')}</select></span>
-      <input class="cw-ain cw-msabox" type="text" inputmode="numeric" autocomplete="off" aria-label="Published MSA (ft)" data-f="alt" data-hint="MSA" placeholder="MSA" value="${_hdEsc(r.alt)}">
-      <span class="cw-cor" data-k="cor" hidden></span>
-    </div>
-    <span class="cw-fl cw-num" data-k="fly">–</span>
-  </div>`;
+// The plate: an RNAV T from above. MSA sectors in the four corners (arc, two radials pointing at the navaid),
+// IAFs on the bar, FAF and step-down on the stem, missed approach past the runway, minima in their own band.
+function cwPlateHTML(){
+  const box=(k,x,y,cls='')=>{ const r=CW.rows.find(q=>q.slot===k), n=CW_SLOTS.find(s=>s[0]===k)[2];
+    return `<div class="cw-s ${cls}" data-id="${r.id}" style="--x:${x};--y:${y}">${cwAltIn(r,n)}<b data-k="fly"></b></div>`; };
+  const min=(k,n,path)=>{ const r=CW.rows.find(q=>q.slot===k);
+    return `<label data-id="${r.id}"><span class="n">${n}<svg viewBox="0 0 34 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></span>${cwAltIn(r,CW_SLOTS.find(s=>s[0]===k)[2])}<b data-k="fly"></b></label>`; };
+  // one MSA sector: apex (the navaid) at ax,ay; sx,sy = which way it opens
+  const sector=(k,ax,ay,sx,sy)=>{ const R=108, q=sy<0?113:122, L=sx<0;
+    const from=L?[ax-q,ay]:[ax,ay+sy*q], to=L?[ax,ay+sy*q]:[ax+q,ay], sweep=sy<0?1:0;
+    return `<path d="M${ax+sx*R} ${ay}A${R} ${R} 0 0 ${sx*sy>0?1:0} ${ax} ${ay+sy*R}" stroke-width="2"/>
+      <path d="M${ax+sx*R} ${ay}H${ax+sx*12}M${ax} ${ay+sy*R}V${ay+sy*12}" stroke-width="1.3"/>
+      <path d="M${ax+sx*9} ${ay}l${sx*9} -3.5v7zM${ax} ${ay+sy*9}l-3.5 ${sy*9}h7z" fill="currentColor" stroke="none"/>
+      <circle cx="${ax}" cy="${ay}" r="7" stroke-width="1.6" stroke-dasharray="1.2 2"/><circle cx="${ax}" cy="${ay}" r="4" stroke-width="1.4" stroke-dasharray="1.2 1.6"/><circle cx="${ax}" cy="${ay}" r="1.6" fill="currentColor" stroke="none"/>
+      <path id="cwArc-${k}" d="M${from}A${q} ${q} 0 0 ${sweep} ${to}" stroke="none"/>
+      <text class="r" font-size="13" stroke="none" text-anchor="middle"><textPath href="#cwArc-${k}" startOffset="50%">MSA 25 NM</textPath></text>`; };
+  const star=(x,y)=>`<path d="M${x} ${y-9}l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z" fill="var(--pl-bg)" stroke-width="1.6"/>`;
+  const cross=(x,y)=>`<path d="M${x} ${y}l-5-9h10zl9-5v10zl5 9h-10zl-9 5v-10z" fill="currentColor" stroke="none"/>`;
+  const T=(x,y,s,a='middle')=>`<text class="r" x="${x}" y="${y}" font-size="16" stroke="none" text-anchor="${a}">${s}</text>`;
+  return `<div class="cw-plate" id="cwPlate"><div class="cw-plan">
+    <svg viewBox="0 0 344 556" fill="none" stroke="currentColor" aria-hidden="true">
+      ${sector('nw',122,122,-1,-1)}${sector('ne',222,122,1,-1)}${sector('sw',122,414,-1,1)}${sector('se',222,414,1,1)}
+      <path d="M50 174H294M172 174V398" stroke-width="2.4"/>
+      <rect x="167" y="398" width="10" height="50" fill="currentColor" stroke="none"/>
+      <path d="M172 450v10" stroke-width="1.8" stroke-dasharray="4 3"/>
+      ${star(50,174)}${star(172,174)}${star(294,174)}${cross(172,294)}${star(172,352)}
+      ${T(50,158,'IAF')}${T(172,158,'IAF / IF')}${T(294,158,'IAF')}${T(156,300,'FAF','end')}${T(156,358,'Step-down','end')}${T(172,475,'Missed')}
+    </svg>
+    ${box('nw',52,51,'up')}${box('ne',228,51,'up')}${box('sw',52,421)}${box('se',228,421)}
+    ${box('iaf1',18,188)}${box('iaf2',179,188)}${box('iaf3',262,188)}
+    ${box('faf',188,277,'side')}${box('sd',188,335,'side')}${box('ma',140,481)}
+  </div>
+  <div class="cw-minh"><span>Minima</span><span>rounded up to the next 10 ft</span></div>
+  <div class="cw-min">${min('da','DA','M2 3L16 15L32 3')}${min('mda','MDA','M2 3L13 14H32')}${min('cmda','Circling','M2 3L10 11H20a4 3 0 1 1-4 3')}</div></div>`;
 }
+function cwAltIn(r,name){ return `<input type="text" inputmode="numeric" autocomplete="off" aria-label="${name}, chart altitude (ft)" data-f="alt" data-hint="Chart" placeholder="Chart" value="${_hdEsc(r.alt)}">`; }
 function cwRowHTML(r){
-  if(r.type==='msa') return cwMsaRowHTML(r);
   return `<div class="cw-row${CW_MINS.includes(r.type)?' min':''}" data-id="${r.id}">
     <div class="cw-rl">
       <span class="cw-nmw"><select class="cw-nm" data-f="type" aria-label="Fix type">${CW_TYPES.map(t=>`<option value="${t[0]}"${t[0]===r.type?' selected':''}>${t[1]}</option>`).join('')}</select></span>
@@ -12706,14 +12763,16 @@ function renderColdCorr(el){
     </div>
     <div class="cw-sub" id="cwIsa" style="margin:-4px 2px 0"></div>
     <div class="cw-st" id="cwStatus" role="status"><i></i><span><b></b><small></small></span></div>
-    <div class="cw-lh"><span>PUBLISHED → FLY</span><span id="cwCount"></span></div>
-    <div class="cw-list" id="cwList">${CW.rows.map(cwRowHTML).join('')}</div>
+    ${cwPlateHTML()}
+    <div class="cw-info" id="cwInfo" aria-live="polite"></div>
+    <div class="cw-lh" id="cwOther"><span>Other altitudes</span><span>swipe left to remove</span></div>
+    <div class="cw-list" id="cwList">${CW.rows.filter(r=>!r.slot).map(cwRowHTML).join('')}</div>
     <div class="cw-act">
-      <button type="button" class="cw-pri" data-act="add">+ Add altitude</button>
+      <button type="button" class="cw-pri" data-act="add">+ Other altitude</button>
       <button type="button" data-act="ref">Chart &amp; rules</button>
     </div>
     <div class="cw-mini"><button type="button" data-act="ex">Load CAP GEN example</button><button type="button" data-act="clr">Clear all</button></div>
-    <p class="cw-note" style="margin:0;text-align:center">Tap a number to change it, tap a fix name to change its type, swipe a row left to remove it. Correcting a mandatory or missed-approach altitude? Tell ATC before the fix. Never correct ATC-assigned or vectoring altitudes.</p>
+    <p class="cw-note" style="margin:0;text-align:center">Fill only the boxes your approach has. The plate is a generic T, not your actual procedure. Correcting a mandatory or missed-approach altitude? Tell ATC before the fix. Never correct ATC-assigned or vectoring altitudes.</p>
     <div class="cw-card" id="cwRef">
       <h4>Altitude correction chart</h4>
       <div class="cw-note" style="margin:-2px 0 8px">Feet to add, by aerodrome temperature (°C) and height above the elevation of the altimeter setting source (ft). Cells used for the altitude you last tapped (or the first one) are highlighted.</div>
@@ -12752,7 +12811,7 @@ function renderColdCorr(el){
 // Every number box (elevation, temperature, each chart altitude) empties when tapped so the new number can be typed
 // straight in. The old number shows faintly as a hint, stays in use while the box is empty, and comes back if you
 // leave the box without typing.
-function cwRowOf(t){ const row=t.closest('.cw-row'); return row && CW.rows.find(x=>String(x.id)===row.dataset.id); }
+function cwRowOf(t){ const row=t.closest('[data-id]'); return row && CW.rows.find(x=>String(x.id)===row.dataset.id); }
 function cwModel(t){ if(t.id==='cwElev') return CW.elev; if(t.id==='cwTemp') return CW.temp; return cwRowOf(t)?.alt ?? ''; }
 function cwIsNum(t){ return t.id==='cwElev' || t.id==='cwTemp' || t.dataset.f==='alt'; }
 function cwFocus(e){
@@ -12772,9 +12831,7 @@ function cwOnInput(e){
   if(t.id==='cwElev') CW.elev=v;
   else if(t.id==='cwTemp') CW.temp=v;
   else { const r=cwRowOf(t); if(!r) return; const row=t.closest('.cw-row');
-    if(t.dataset.f==='type'){ const was=r.type; r.type=t.value;
-      if(was==='msa' || r.type==='msa') row.outerHTML = cwRowHTML(r); // switch between the MSA sector and a normal row
-      else row.classList.toggle('min', CW_MINS.includes(r.type)); }
+    if(t.dataset.f==='type'){ r.type=t.value; row.classList.toggle('min', CW_MINS.includes(r.type)); }
     else if(t.dataset.f==='alt') r.alt=v; }
   cwCalc();
 }
@@ -12783,13 +12840,13 @@ function cwOnClick(e){
   const act=b.dataset.act, tempEl=document.getElementById('cwTemp');
   if(act==='tdn'||act==='tup'){ let t=cwNum(CW.temp); t=isFinite(t)?Math.round(t)+(act==='tup'?1:-1):0; CW.temp=String(t); tempEl.value=CW.temp; }
   else if(act==='tsign'){ const t=cwNum(CW.temp); if(!isFinite(t)) return; CW.temp=String(-t); tempEl.value=CW.temp; }
-  else if(act==='add'){ const r={id:++CW_uid, type:CW.rows.length?'sd':'faf', alt:''}; CW.rows.push(r); CW_open=r.id;
+  else if(act==='add'){ const r={id:++CW_uid, slot:'', type:'sd', alt:''}; CW.rows.push(r); CW_open=r.id;
     document.getElementById('cwList').insertAdjacentHTML('beforeend', cwRowHTML(r));
     document.querySelector(`.cw-row[data-id="${r.id}"] input[data-f="alt"]`)?.focus(); }
   else if(act==='ref'){ document.getElementById('cwRef')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   else if(act==='ex'||act==='clr'){
-    CW_prev = JSON.stringify({elev:CW.elev, temp:CW.temp, rows:CW.rows});
-    cwLoad(act==='ex' ? CW_EXAMPLE : {elev:'', temp:'', rows:CW_DEFAULT_ROWS});
+    CW_prev = cwPack();
+    cwLoad(act==='ex' ? CW_EXAMPLE : {elev:'', temp:'', rows:[]});
     CW_open=null; cwRedraw();
     toastUndo(act==='ex' ? 'Example loaded: 2262 ft, −50 °C' : 'Cleared', ()=>{ if(CW_prev){ cwLoad(JSON.parse(CW_prev)); CW_prev=null; CW_open=null; cwRedraw(); } });
     return;
@@ -12830,13 +12887,23 @@ function cwCalc(){
     else { cls='none'; head='No correction needed'; sub=`Warmer than ${high?'+10':'0'} °C and not below ISA`; }
   }
   st.className='cw-st '+cls; st.querySelector('b').textContent=head; st.querySelector('small').textContent=sub;
-  document.getElementById('cwCount').textContent = CW.rows.length===1 ? '1 altitude' : `${CW.rows.length} altitudes`;
+  document.getElementById('cwOther').hidden = !CW.rows.some(r=>!r.slot);
+  let picked='In the box: chart altitude. Magenta: altitude to fly.'; const warns=[];
   let hl=null, hlSel=null;
   for(const r of CW.rows){
-    const box=root.querySelector(`.cw-row[data-id="${r.id}"]`); if(!box) continue;
+    const box=root.querySelector(`[data-id="${r.id}"]`); if(!box) continue;
     const a=cwNum(r.alt), step=cwType(r.type)[2], fly=box.querySelector('[data-k="fly"]'), cor=box.querySelector('[data-k="cor"]');
     const tail = r.type==='ma' ? ' · tell ATC' : '';
-    const out=(f,txt,warn)=>{ fly.textContent=f; fly.classList.toggle('cw-dash', f==='–'); cor.textContent=txt;
+    const name = r.slot ? CW_SLOTS.find(s=>s[0]===r.slot)[2] : '';
+    const out=(f,txt,warn)=>{
+      if(r.slot){ // on the plate: number only; the working for the last box tapped, and any warning, go in the line below
+        const bad = f==='–' && isFinite(a) && hasE && hasT;
+        fly.textContent = f==='–' ? (bad ? '–' : '') : f.replace(/\D/g,'');
+        fly.classList.toggle('warn', !!warn || bad);
+        if(warn || bad) warns.push(`${name}: ${warn || txt}`);
+        if(CW_open===r.id && isFinite(a)) picked = f==='–' ? `${name}: ${txt}` : `${name}: chart ${cwFmt(a)}, ${txt}, fly ${f}`;
+        return; }
+      fly.textContent=f; fly.classList.toggle('cw-dash', f==='–'); cor.textContent=txt;
       if(warn){ const em=document.createElement('em'); em.textContent=' '+warn; cor.append(em); } };
     if(!isFinite(a)){ out('–','← chart altitude'); continue; }
     if(!hasE){ out('–','enter field elevation'); continue; }
@@ -12850,8 +12917,10 @@ function cwCalc(){
     if(CW_open===r.id) hlSel={ri, lo:c.lo, hi:c.hi};
     const f = c.c>0 ? cwCeil(a+c.c,step) : a;
     out(cwFmt(f), `+${Math.round(c.c)} ft${tail}`, c.flag || (ri===0 && h<1000 ? 'chart blank below 1,000 ft' : ''));
-    box.title = `${cwFmt(h)} ft above the field. ${CW_T[ri]>0?'+':''}${CW_T[ri]} °C row: ${c.how} = ${cwF1(c.c)} ft, rounded up to the next ${step} ft.`;
+    if(!r.slot) box.title = `${cwFmt(h)} ft above the field. ${CW_T[ri]>0?'+':''}${CW_T[ri]} °C row: ${c.how} = ${cwF1(c.c)} ft, rounded up to the next ${step} ft.`;
   }
+  const info=document.getElementById('cwInfo'); info.textContent=picked;
+  for(const w of warns){ const em=document.createElement('em'); em.textContent=w; info.append(em); }
   hl = hlSel || hl;
   if(!hl && hasT && ri>=0) hl={ri, lo:-1, hi:-1};
   const on=j=>hl && (j===hl.lo||j===hl.hi);
